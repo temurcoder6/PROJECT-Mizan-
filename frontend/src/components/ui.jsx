@@ -173,9 +173,11 @@ export function Modal({ title, onClose, children }) {
     window.addEventListener('keydown', onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    document.documentElement.setAttribute('data-modal', '');
     return () => {
       window.removeEventListener('keydown', onKey);
       document.body.style.overflow = prev;
+      document.documentElement.removeAttribute('data-modal');
     };
   }, [onClose]);
 

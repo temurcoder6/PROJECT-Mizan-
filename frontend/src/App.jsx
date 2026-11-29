@@ -8,20 +8,25 @@ import MizanOrb from './components/MizanOrb';
 import { LITE } from './lib/perf';
 import { DEMO, StoreProvider, useStore } from './store';
 
+const lazyPage = (load) => {
+  const C = lazy(load);
+  C.preload = load;
+  return C;
+};
 const Site = lazy(() => import('./pages/Site'));
 const Admin = lazy(() => import('./pages/Admin'));
-const Assistant = lazy(() => import('./pages/Assistant'));
-const Cards = lazy(() => import('./pages/Cards'));
-const Dashboard = lazy(() => import('./pages/Dashboard'));
-const Debts = lazy(() => import('./pages/Debts'));
-const Goals = lazy(() => import('./pages/Goals'));
+const Assistant = lazyPage(() => import('./pages/Assistant'));
+const Cards = lazyPage(() => import('./pages/Cards'));
+const Dashboard = lazyPage(() => import('./pages/Dashboard'));
+const Debts = lazyPage(() => import('./pages/Debts'));
+const Goals = lazyPage(() => import('./pages/Goals'));
 const Help = lazy(() => import('./pages/Help'));
 const AdPage = lazy(() => import('./pages/AdPage'));
 const Film = lazy(() => import('./pages/Film'));
-const Reports = lazy(() => import('./pages/Reports'));
+const Reports = lazyPage(() => import('./pages/Reports'));
 const Safety = lazy(() => import('./pages/Safety'));
-const Settings = lazy(() => import('./pages/Settings'));
-const Transactions = lazy(() => import('./pages/Transactions'));
+const Settings = lazyPage(() => import('./pages/Settings'));
+const Transactions = lazyPage(() => import('./pages/Transactions'));
 
 const SITE_PAGES = ['/', '/xarajatlar', '/qarzlar', '/maqsadlar', '/yordamchi', '/xavfsizlik', '/kirish', '/film', '/reklama'];
 
@@ -64,6 +69,46 @@ function Shell() {
     const onHash = () => setRoute(readHash());
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  // Klaviatura ochiq (iOS va Android) paytda pastki dock va yon panel xalaqit bermasin
+  useEffect(() => {
+    const isField = (el) => el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
+    const root = document.documentElement;
+    const show = () => { root.setAttribute('data-typing', ''); setDrawerOpen(false); };
+    const hide = () => root.removeAttribute('data-typing');
+
+    // Focus hodisalari (iOS + Android umumiy usul)
+    const onIn = (e) => { if (isField(e.target)) show(); };
+    const onOut = () => setTimeout(() => { if (!isField(document.activeElement)) hide(); }, 50);
+    document.addEventListener('focusin', onIn);
+    document.addEventListener('focusout', onOut);
+
+    // Android Chrome: klaviatura ochilganda viewport kichrayadi
+    const vv = window.visualViewport;
+    const baseH = { v: vv?.height ?? window.innerHeight };
+    const onVV = () => {
+      if (!vv) return;
+      if (vv.height < baseH.v * 0.75) show();
+      else if (!isField(document.activeElement)) hide();
+    };
+    vv?.addEventListener('resize', onVV);
+
+    return () => {
+      document.removeEventListener('focusin', onIn);
+      document.removeEventListener('focusout', onOut);
+      vv?.removeEventListener('resize', onVV);
+      hide();
+    };
+  }, []);
+
+  // Boshqa bo'limlarni fonda oldindan yuklaymiz: o'tganda bo'sh ekran ko'rinmasin
+  useEffect(() => {
+    if (DEMO) return undefined;
+    const t = setTimeout(() => {
+      [Dashboard, Transactions, Cards, Debts, Goals, Assistant, Reports, Settings].forEach((p) => p.preload?.());
+    }, 1500);
+    return () => clearTimeout(t);
   }, []);
 
   useEffect(() => {
@@ -220,7 +265,13 @@ function Shell() {
       <main className="relative z-10 px-4 pt-5 pb-32 sm:px-6 lg:px-8 lg:pt-6 lg:pb-28">
         <div className="app-container">
           <div key={route} className={settings.animations ? 'animate-page' : ''}>
-            <Suspense fallback={<div className="py-12" />}>
+            <Suspense
+              fallback={
+                <div className="grid place-items-center py-28" role="status" aria-label="Yuklanmoqda">
+                  <StarMark className="size-12 animate-pulse" live />
+                </div>
+              }
+            >
               <Page go={go} />
             </Suspense>
           </div>
@@ -237,7 +288,7 @@ function Shell() {
         onMouseLeave={scheduleClose}
         onClick={openDrawer}
         aria-label="O'ng menyuni ochish"
-        className="fixed inset-y-0 right-0 z-40 flex w-4 cursor-pointer items-center justify-end sm:w-5"
+        className="fixed inset-y-0 right-0 z-40 hidden w-5 cursor-pointer items-center justify-end app-float [@media(hover:hover)_and_(pointer:fine)]:flex"
       >
         <div
           className={`flex h-24 w-3.5 items-center justify-center rounded-l-full border border-r-0 border-ochre/45 bg-[#0A1F45]/90 text-ochre shadow-lg transition-opacity ${
@@ -334,7 +385,7 @@ function Shell() {
       <nav
         aria-label="Asosiy dock paneli"
         data-testid="apple-dock"
-        className="fixed bottom-3 left-1/2 z-40 max-w-[calc(100vw-1rem)] -translate-x-1/2 pb-[env(safe-area-inset-bottom)] sm:bottom-4"
+        className={`fixed bottom-3 left-1/2 z-40 max-w-[calc(100vw-1rem)] -translate-x-1/2 pb-[env(safe-area-inset-bottom)] sm:bottom-4 app-float`}
       >
         <div
           onMouseLeave={() => setHoveredDock(null)}

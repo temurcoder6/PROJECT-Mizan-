@@ -12,6 +12,10 @@ export function detectLite() {
   } catch {
     /* saqlanmagan bo'lsa avtomatik aniqlash */
   }
+  // iPhone/iPad Safari: blur va doimiy 3D skrollda qotadi, shuning uchun yengil rejim avtomatik yoqiladi
+  const ua = navigator.userAgent || '';
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  if (ios) return true;
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const cores = navigator.hardwareConcurrency || 4;
   const mem = navigator.deviceMemory || 4;

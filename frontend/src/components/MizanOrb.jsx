@@ -155,7 +155,7 @@ export default function MizanOrb({ go, currentRoute }) {
   if (currentRoute === 'yordamchi') return null;
 
   return (
-    <div className="fixed right-4 bottom-20 z-40 flex flex-col items-end gap-2.5 md:right-6 md:bottom-6">
+    <div className="fixed right-4 bottom-20 z-40 flex flex-col items-end gap-2.5 md:right-6 md:bottom-6 app-float">
       {open && (
         <div
           data-testid="mizan-mini-orb"
