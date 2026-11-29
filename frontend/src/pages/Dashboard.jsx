@@ -3,6 +3,7 @@ import { Bell, ChartColumn, CreditCard, Crown, Minus, PiggyBank, Plus, Repeat, S
 import AdviceCard from '../components/AdviceCard';
 import DailyPlanCard from '../components/DailyPlan';
 import { MissingDaysCard } from '../components/DayFill';
+import { HabitCard, MonthReportCard } from '../components/Habit';
 import FinancialHealthCard from '../components/FinancialHealthCard';
 import { GoalStepLine, ReminderCard, WeeklyCard } from '../components/Insights';
 import ProModal from '../components/ProModal';
@@ -96,6 +97,11 @@ export default function Dashboard({ go }) {
 
       {/* Mizan AI — Moliyaviy Salomatlik Indeksi, 3 ta CFO Maslahat va Dangasa Rejimi */}
       <FinancialHealthCard onOpenAssistant={() => go('yordamchi')} />
+
+      <div className="grid gap-4 md:grid-cols-2 md:items-start">
+        <HabitCard />
+        <MonthReportCard />
+      </div>
 
       <div className="grid gap-4 xl:grid-cols-2 xl:items-start">
         <ReminderCard />
@@ -207,7 +213,7 @@ export default function Dashboard({ go }) {
                   <li key={g.id}>
                     <div className="mb-1 flex justify-between text-sm">
                       <span className="font-semibold text-plaster">{g.name}</span>
-                      <span className="tabular-nums text-plaster/60">{percent(p.progress)}</span>
+                      <span className="tabular-nums text-plaster/60">{p.daysLeft > 0 ? `${p.daysLeft} kun · ` : ''}{percent(p.progress)}</span>
                     </div>
                     <Progress value={p.progress} />
                     <GoalStepLine goal={g} />

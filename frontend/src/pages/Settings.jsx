@@ -5,6 +5,7 @@ import ProModal from '../components/ProModal';
 import ReferralBlock from '../components/ReferralBlock';
 import { Button, Card, CardTitle, Field, Toggle, inputCls } from '../components/ui';
 import { setLiteOverride } from '../lib/perf';
+import { playWelcome } from '../lib/sound';
 import { DEPENDS_ON_DEVICE, NEXT_STAGE, WORKS_NOW } from '../lib/status';
 import { VOICE_LANGS, voiceInputSupported, voiceOutputSupported } from '../lib/voice';
 import { exportCSV, exportJSON, useStore } from '../store';
@@ -92,6 +93,22 @@ export default function Settings({ go }) {
               ))}
             </select>
           </Field>
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <p className="font-semibold text-plaster">Ovozli bildirishnoma</p>
+              <p className="text-xs text-plaster/55">
+                Muhim ogohlantirishlarni (limit, qarz, oy oxiri) ovozda aytadi. Faqat sayt ochiq turganda ishlaydi. Summa va ismlar aytilmaydi.
+              </p>
+            </div>
+            <Toggle
+              label="Ovozli bildirishnoma"
+              checked={settings.voiceAlerts === true}
+              onChange={(v) => {
+                actions.setSetting('voiceAlerts', v);
+                if (v) playWelcome();
+              }}
+            />
+          </div>
           <div className="flex items-center justify-between gap-4">
             <div>
               <p className="font-semibold text-plaster">Mikrofon roziligi</p>

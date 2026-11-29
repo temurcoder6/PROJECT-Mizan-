@@ -12,6 +12,8 @@ fs.mkdirSync(path.join(tmp, 'dist', 'assets'), { recursive: true });
 fs.writeFileSync(path.join(tmp, 'dist', 'index.html'), '<html>Mizan</html>');
 fs.writeFileSync(path.join(tmp, 'dist', 'tanitish.mp4'), '0123456789ABCDEF');
 fs.writeFileSync(path.join(tmp, 'dist', 'assets', 'test.woff2'), 'WOFF2DATA');
+fs.mkdirSync(path.join(tmp, 'dist', 'voice'), { recursive: true });
+fs.writeFileSync(path.join(tmp, 'dist', 'voice', 'test.wav'), 'RIFFWAVEDATA');
 
 process.env.DB_PATH = ':memory:';
 process.env.STATIC_DIR = path.join(tmp, 'dist');
@@ -264,6 +266,10 @@ assert.equal(badRange.status, 416); ok("noto'g'ri Range 416 qaytaradi");
 
 const font = await fetch(`${base}/assets/test.woff2`);
 assert.equal(font.headers.get('content-type'), 'font/woff2'); ok('.woff2 MIME turi to\'g\'ri');
+
+const wav = await fetch(`${base}/voice/test.wav`, { headers: { Range: 'bytes=0-3' } });
+assert.equal(wav.status, 206);
+assert.equal(wav.headers.get('content-type'), 'audio/wav'); ok('ovozli bildirishnoma (.wav) audio/wav va Range bilan beriladi (iPhone uchun)');
 
 // 7. Admin rol va ruxsat nazorati
 assert.equal((await pwdUser.req('GET', '/api/me')).data.user.isAdmin, false);

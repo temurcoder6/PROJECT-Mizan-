@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Camera, Check, Loader2, Plus, Undo2 } from 'lucide-react';
+import { Camera, Check, Loader2, MessageSquareText, Plus, Undo2 } from 'lucide-react';
 import { api } from '../lib/api';
 import { EXPENSE_CATEGORIES, categoryLabel, matchCategory } from '../lib/categories';
 import { formatDigitsInput, money, parseDigits, todayISO } from '../lib/format';
+import { parseBankSms } from '../lib/sms';
 import { normalize } from '../lib/text';
 import { useStore } from '../store';
 import { Button, Card, CardTitle, MoneyInput, inputCls } from './ui';
@@ -18,6 +19,8 @@ export default function QuickEntry() {
   const [scanning, setScanning] = useState(false);
   const [hint, setHint] = useState('');
   const [toast, setToast] = useState(null);
+  const [smsOpen, setSmsOpen] = useState(false);
+  const [sms, setSms] = useState('');
   const timer = useRef(null);
   const inputRef = useRef(null);
   const receiptRef = useRef(null);
@@ -39,6 +42,27 @@ export default function QuickEntry() {
   }, [transactions]);
 
   const value = parseDigits(amount);
+  const parsedSms = useMemo(() => (sms.trim() ? parseBankSms(sms) : null), [sms]);
+
+  const saveSms = () => {
+    if (!parsedSms) return;
+    const t = {
+      type: parsedSms.type,
+      title: parsedSms.title || categoryLabel(parsedSms.category),
+      amount: parsedSms.amount,
+      category: parsedSms.category,
+      date: todayISO(),
+      method: 'karta',
+      planned: true,
+      note: '',
+    };
+    const id = actions.addTx(t);
+    setToast({ id, text: `${t.title} · ${money(t.amount)}` });
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setToast(null), 7000);
+    setSms('');
+    setSmsOpen(false);
+  };
 
   const save = ({ category: catId, name, sum }) => {
     const t = {
@@ -133,6 +157,14 @@ export default function QuickEntry() {
             >
               {scanning ? <><Loader2 className="size-3.5 animate-spin" /> Chek o'qilmoqda...</> : <><Camera className="size-3.5" /> Chekni AI skanerlash</>}
             </button>
+            <button
+              type="button"
+              aria-expanded={smsOpen}
+              onClick={() => setSmsOpen((v) => !v)}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-turq-soft hover:underline"
+            >
+              <MessageSquareText className="size-3.5" /> Bank SMS joylash
+            </button>
           </div>
         )}
 
@@ -154,6 +186,31 @@ export default function QuickEntry() {
           </Button>
         </div>
       </form>
+
+      {smsOpen && (
+        <div className="mt-3 space-y-2">
+          <textarea
+            className={`${inputCls} min-h-20 resize-none text-sm`}
+            placeholder="Bank SMS yoki bildirishnomani shu yerga joylang"
+            aria-label="Bank SMS matni"
+            maxLength={800}
+            rows={3}
+            value={sms}
+            onChange={(e) => setSms(e.target.value)}
+          />
+          {sms.trim() && !parsedSms && <p className="text-xs text-[#F2C46B]">Summani aniqlab bo'lmadi, yuqoridan qo'lda kiriting.</p>}
+          {parsedSms && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-turq/30 bg-turq/10 px-3 py-2 text-sm text-plaster/90">
+              <span>
+                {parsedSms.type === 'income' ? 'Kirim' : 'Xarajat'} · {parsedSms.title || categoryLabel(parsedSms.category)} · <b>{money(parsedSms.amount)}</b>
+              </span>
+              <Button size="sm" onClick={saveSms}>
+                <Plus className="size-3.5" /> Saqlash
+              </Button>
+            </div>
+          )}
+        </div>
+      )}
 
       {repeats.length > 0 && (
         <div className="mt-3">

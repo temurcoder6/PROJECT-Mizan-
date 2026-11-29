@@ -5,6 +5,7 @@ import { dateLabel, money, percent, todayISO } from '../lib/format';
 import { debtRemaining } from '../lib/finance';
 import { goalStep, weeklySummary } from '../lib/insights';
 import { daysWithEntries } from '../lib/plan';
+import { speak } from '../lib/sound';
 import { useStore } from '../store';
 import { Button, Card, CardTitle } from './ui';
 
@@ -79,10 +80,12 @@ function reminderDue(profile, transactions, now) {
 
 // Checks once a minute while the app is open. It never fires more than once per day.
 export function ReminderWatcher() {
-  const { profile, transactions, actions } = useStore();
+  const { profile, transactions, actions, settings } = useStore();
+  const voiceOn = settings?.voiceAlerts === true;
   useEffect(() => {
     const tick = () => {
       if (!reminderDue(profile, transactions, new Date())) return;
+      if (voiceOn) speak('evening');
       if ('Notification' in window && Notification.permission === 'granted') {
         try {
           new Notification('Mizan', { body: "Bugun xarajat bo'ldimi? Bir bosishda yozing yoki «xarajat bo'lmadi» deb belgilang.", icon: '/icon-192.png', tag: 'mizan-daily' });
@@ -95,7 +98,7 @@ export function ReminderWatcher() {
     tick();
     const id = setInterval(tick, 60000);
     return () => clearInterval(id);
-  }, [profile, transactions, actions]);
+  }, [profile, transactions, actions, voiceOn]);
   return null;
 }
 

@@ -309,8 +309,10 @@ function moneyTight(store) {
   const soon = addDays(today, 3);
   return (store.debts || []).some((d) => debtRemaining(d) > 0 && d.direction === 'borrowed' && d.dueDate && d.dueDate >= today && d.dueDate <= soon);
 }
+// Foydalanuvchi o'zi qayerdan olish yoki havola so'ragan bo'lsa, ketma-ket reklama cheklovi qo'llanmaydi.
+const SHOP_ASK_RX = /(link|havola|ssilka|qayerdan|qaerdan|sotib\s*ol|do'kon|dukon|sayti|bank|foiz|ipoteka)/i;
 function adsAllowed(store, input) {
-  return moneyTight(store) || MONEY_ASK_RX.test(input);
+  return moneyTight(store) || MONEY_ASK_RX.test(input) || SHOP_ASK_RX.test(input);
 }
 
 // Mahalliy rejimda so'zlar bo'yicha hamkor kartalari; ketma-ket ikki javobga reklama qo'yilmaydi.
@@ -460,7 +462,7 @@ export default function Assistant({ go }) {
           const lastAssistant = [...chat].reverse().find((m) => m.role === 'assistant');
           const hadRecentAd = Boolean(lastAssistant?.partners?.length);
           const aiPartners = res.partners?.length ? res.partners : adsAllowed(store, input) ? await localAds(input, chat) : [];
-          const safePartners = hadRecentAd ? [] : aiPartners;
+          const safePartners = hadRecentAd && !SHOP_ASK_RX.test(input) ? [] : aiPartners;
 
           const drafts =
             res.draft && Number(res.draft.amount) > 0

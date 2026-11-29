@@ -99,8 +99,8 @@ textarea, input, select { font-family: inherit; }
   backdrop-filter: blur(16px) saturate(1.2);
   -webkit-backdrop-filter: blur(16px) saturate(1.2);
 }
-html.lite .app-glass,
-html.lite .app-dock {
+html:is(.lite, .noblur) .app-glass,
+html:is(.lite, .noblur) .app-dock {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   background: #0b1f45;
@@ -118,8 +118,8 @@ html[data-modal] .app-float {
   }
 }
 
-/* Lite rejimda barcha backdrop-blur o'chadi (iOS va kuchsiz qurilma) */
-html.lite [class*="backdrop-blur"] {
+/* Lite rejimda va iPhone'da barcha backdrop-blur o'chadi */
+html:is(.lite, .noblur) [class*="backdrop-blur"] {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
@@ -143,8 +143,8 @@ html.lite [class*="backdrop-blur"] {
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
-html.lite .glaze { backdrop-filter: none; -webkit-backdrop-filter: none; background: #173a73; }
-html.lite .glaze-light { backdrop-filter: none; -webkit-backdrop-filter: none; background: #fbfaf6; }
+html:is(.lite, .noblur) .glaze { backdrop-filter: none; -webkit-backdrop-filter: none; background: #173a73; }
+html:is(.lite, .noblur) .glaze-light { backdrop-filter: none; -webkit-backdrop-filter: none; background: #fbfaf6; }
 html.lite .lite-static { animation: none !important; transform: none !important; }
 .is-scrolling { animation-play-state: paused !important; }
 .is-scrolling iframe { pointer-events: none !important; }

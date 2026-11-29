@@ -12,10 +12,6 @@ export function detectLite() {
   } catch {
     /* saqlanmagan bo'lsa avtomatik aniqlash */
   }
-  // iPhone/iPad Safari: blur va doimiy 3D skrollda qotadi, shuning uchun yengil rejim avtomatik yoqiladi
-  const ua = navigator.userAgent || '';
-  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-  if (ios) return true;
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const cores = navigator.hardwareConcurrency || 4;
   const mem = navigator.deviceMemory || 4;
@@ -32,5 +28,16 @@ export function setLiteOverride(on) {
   location.reload();
 }
 
+// iPhone/iPad Safari: qotishning asosiy sababi blur (backdrop-filter). Shuning uchun faqat blur o'chadi (html.noblur),
+// 3D aylanish va animatsiyalar (faqat transform, yengil) saqlanadi.
+function isIOS() {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+}
+
 export const LITE = detectLite();
-if (typeof document !== 'undefined' && LITE) document.documentElement.classList.add('lite');
+if (typeof document !== 'undefined') {
+  if (LITE) document.documentElement.classList.add('lite');
+  if (isIOS()) document.documentElement.classList.add('noblur');
+}

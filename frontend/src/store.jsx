@@ -38,6 +38,7 @@ export const DEFAULT_SETTINGS = {
   voiceConsent: false,
   voiceLang: 'uz-UZ',
   autoSpeak: true,
+  voiceAlerts: false,
 };
 
 const StoreContext = createContext(null);

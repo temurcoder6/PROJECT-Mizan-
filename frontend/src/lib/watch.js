@@ -2,7 +2,7 @@
 // AI bu yerda chaqirilmaydi (xarajatsiz); AI faqat foydalanuvchi "tushuntirsin" degandagina ishlaydi.
 import { categoryLabel } from './categories.js';
 import { addDays, dateLabel, daysBetween, money, toISODate } from './format.js';
-import { debtRemaining, goalPlan, inRange, summarize } from './finance.js';
+import { debtRemaining, goalPlan, inRange, periodRange, summarize } from './finance.js';
 import { dailyPlan, normProfile } from './plan.js';
 
 export const SEVERITY_RANK = { danger: 0, warn: 1, info: 2 };
@@ -207,6 +207,42 @@ function categoryAlerts(transactions, today) {
   return out;
 }
 
+// 6) Oy oxiri (oxirgi 3 kun): oy daromadi bilan xarajatini solishtirib, tejalgan yoki ortiqcha sarflangan summa.
+function monthEndAlerts(transactions, today) {
+  const { from, to } = periodRange('month', today);
+  if (daysBetween(today, to) > 2) return [];
+  const s = summarize(inRange(transactions, from, to));
+  if (!(s.income > 0) || !(s.expense > 0)) return [];
+  const diff = s.income - s.expense;
+  const month = today.slice(0, 7);
+  if (diff < 0) {
+    return [
+      {
+        id: `month-end:${month}:warn`,
+        kind: 'month-end',
+        severity: 'warn',
+        page: 'hisobot',
+        title: `Siz ${money(-diff)} yo'qotdingiz`,
+        text: `Bu oy xarajat daromaddan ${money(-diff)} oshib ketdi (daromad ${money(s.income)}, xarajat ${money(s.expense)}).`,
+        push: "Bu oy daromaddan ko'p sarflandi.",
+        ask: "Bu oy daromaddan ko'p sarfladim. Keyingi oy qanday tejashim mumkin?",
+      },
+    ];
+  }
+  return [
+    {
+      id: `month-end:${month}:info`,
+      kind: 'month-end',
+      severity: 'info',
+      page: 'hisobot',
+      title: `Siz ${money(diff)} tejab qoldingiz`,
+      text: `Bu oy daromad ${money(s.income)}, xarajat ${money(s.expense)}: ${money(diff)} qoldi.`,
+      push: '',
+      ask: `Bu oy ${money(diff)} tejadim. Uni qayerga yo'naltirgan yaxshi?`,
+    },
+  ];
+}
+
 // Barcha ogohlantirishlar, eng jiddiylari birinchi. Hisob-kitob faqat foydalanuvchi kiritgan ma'lumotdan.
 // store: { profile, transactions, debts, goals }; today: YYYY-MM-DD
 export function computeAlerts({ store = {}, today }) {
@@ -221,6 +257,7 @@ export function computeAlerts({ store = {}, today }) {
     ...debtAlerts(debts, today),
     ...goalAlerts(goals, today),
     ...categoryAlerts(transactions, today),
+    ...monthEndAlerts(transactions, today),
   ].sort((a, b) => SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity]);
 }
 

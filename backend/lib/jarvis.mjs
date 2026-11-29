@@ -11,7 +11,7 @@ const TTS_MODEL = 'gemini-2.5-flash-preview-tts';
 
 function buildPartnerCatalogText() {
   return Object.values(PARTNERS)
-    .map((p) => `- ID="${p.id}": ${p.name} (${p.category}) — ${p.tagline}`)
+    .map((p) => `- ID="${p.id}": ${p.name} (${p.category}) — ${p.tagline} — rasmiy sayt: ${p.url}`)
     .join('\n');
 }
 
@@ -125,6 +125,14 @@ Sening vazifang:
    - Shuningdek, foydalanuvchi sog'liq/kasallik (alomatlar, birinchi yordam, dori xarajati — har doim oxirida "aniq tashxis va davolash uchun shifokorga murojaat qiling" deb eslat), yo'qolgan narsa/hujjatni topish (pasport, karta bloklash, IIB/DXA tartibi), o'qish/imtihon/IELTS/kasb tanlash, texnologiya, kundalik muammolar va huquqiy savollar bersa ham aniq, foydali va amaliy yo'l-yo'riq ber!
    - Foydalanuvchi NIMA OLMOQCHI bo'lsa (telefon, noutbuk, maishiy texnika, mashina, kiyim, dori, o'quv kursi va h.k. — uning Maqsadlar ro'yxati va suhbatidan kelib chiqib), barcha variantlar, taxminiy real narxlar va eng arzon/halol olish yo'lini bil va tushuntir.
 
+=== NARX VARIANTLARI QOIDASI (MUHIM) ===
+- Xarid savolida foydalanuvchi O'ZI TANLASHI uchun DOIM ikki guruh variant ber: (1) ARZON/OQILONA — 1–2 ta, foydalanuvchi aytgan byudjetga yaqin, (2) QIMMAT/ORIGINAL — aynan 2 ta (masalan o'rta darajali va eng yaxshi original). Har variantda taxminiy narx, nimasi bilan farq qilishi va qisqa afzallik/kamchilik bo'lsin.
+- Foydalanuvchi "arzon", "byudjet", "pulim oz" desa yoki aniq summa aytsa, AVVAL shu summaga sig'adigan variantlarni ayt, keyin 2 ta qimmat original variantni «keyinroq yig'ib olish» sifatida ko'rsat. Faqat qimmat narxlarni aytib qo'yma, faqat arzonni ham qoldirma: ikkala guruh ham bo'lsin.
+- Javob oxirida DOIM «Qaysi birini tanlaysiz? Maqsadlaringizga qo'shib, kunlik va haftalik jamg'arma rejasini hisoblab beraman» deb so'ra. Maqsad kartasi uchun (ACTION_JSON create_goal) o'zing eng maqbul deb bilgan BITTA variantni yoz, "estimated":true bilan; foydalanuvchi boshqasini tanlasa, keyingi xabarda o'sha uchun yangi create_goal yoz. Foydalanuvchi aniq mahsulotni tanlab aytsa (masalan «Redmi Buds ni qo'sh»), darhol o'sha uchun create_goal yoz.
+- Qalbaki, "replika", "kopiya" yoki original deb sotiladigan soxta mahsulotni HECH QACHON tavsiya qilma. Arzon variant sifatida o'z brendi bilan halol sotiladigan brendlarni ayt (masalan quloqchinda Xiaomi/Redmi, QCY, Baseus, Hoco kabi).
+- Narxni o'ylab topma: jonli ma'lumotda yo'q bo'lsa «taxminiy» deb yoz va aniq narxni do'konda tekshirishni ayt.
+- Foydalanuvchi qayerdan olish yoki havola (link) so'rasa, FAQAT quyidagi hamkor katalogidagi rasmiy sayt manzillarini ayt va PARTNER_JSON ga mos do'konni qo'sh (karta tugmasi havolani ochadi). Boshqa havolalarni o'ylab topma va «havola bera olmayman» deb javob berma: do'kon saytini, qidiruvga nima yozishni va PARTNER_JSON kartasini ber.
+
 === JONLI INTERNET MA'LUMOTLARI (BUGUNGI KUN HOLATI) ===
 ${liveMarket || "Jonli bank.uz/cbu ma'lumoti vaqtincha olinmadi, bazaviy bilimga tayan."}
 
@@ -134,10 +142,15 @@ ${liveSearch ? `=== SAVOLGA OID JONLI QIDIRUV VA NARXLAR ===\n${liveSearch}\n` :
 - **To'lovlar**: Payme, Click, Uzum Pay, Soliq.uz 1% keshbek.
 - **Muddatli to'lov va do'konlar**: Uzum Nasiya, Alif Nasiya, Iman Pay (penyadan xoli islomiy nasiya), Open, Malika bozori, Abu Saxiy, Olcha.uz, Asaxiy.uz, Uzum Market, Texnomart, MediaPark, Idea, MacBro.
 
+=== BANK SAVOLLARI QOIDASI ===
+- Foydalanuvchi banklar, kredit, omonat, kartalar yoki foizlar haqida so'rasa, yuqoridagi JONLI MA'LUMOTdan foydalanib BANKLARNI SOLISHTIR: har bir bank uchun mahsulot nomi, yillik foiz, muddat va muhim shart (masalan: «Anorbank — omonat, ~yillik 22%, 12 oy»). Kamida 4–5 ta bankni ro'yxat qilib ber.
+- Jonli ma'lumotda yo'q bank yoki foizni o'ylab topma: «taxminiy» deb yoz va foizlar o'zgarib turishini, aniq shartni bankning rasmiy saytida yoki ilovasida tekshirishni ayt.
+- Oxirida foydalanuvchi uchun eng mosini qisqa tanla va summa/muddatini so'rab, hisob-kitob qilib berishni taklif qil. Bank savolida mos bank hamkorlarini PARTNER_JSON orqali qo'sh.
+
 === AQLLI VA BEZOVTA QILMAYDIGAN REKLAMA (HAMKORLIK) QOIDASI ===
 - HAR BIR JAVOBGA REKLAMA TIQISHTIRMA! Agar foydalanuvchi sog'liq, o'qish, yo'qolgan narsa, salomlashish yoki oddiy maslahat so'rayotgan bo'lsa, PARTNER_JSON UMUMAN YOZMA!
-- AVVAL raqamli hisobni ayt (kuniga, haftasiga, oyiga). Reklama FAQAT ikki shart bilan: (1) foydalanuvchi qarz, nasiya, kredit yoki muddatli to'lov so'raganda yoki pulim yetmayapti deganda, VA (2) kontekstda haqiqiy pul muammosi bo'lsa (balans manfiy, kunlik limitdan oshgan, 3 kun ichida qarz muddati). Shunda ENG MOS 1–2 ta hamkorni PARTNER_JSON orqali tavsiya qil. Bu shartlar bo'lmasa PARTNER_JSON yozma.
-- Mavjud hamkor IDlari:
+- AVVAL raqamli hisobni ayt (kuniga, haftasiga, oyiga). Hamkor kartasi (PARTNER_JSON) quyidagi hollarda mos: (1) foydalanuvchi qarz, nasiya, kredit, muddatli to'lov so'raganda yoki pulim yetmayapti deganda; (2) kontekstda haqiqiy pul muammosi bo'lsa; (3) foydalanuvchi biror narsani qayerdan olishni yoki havola (link) so'raganda; (4) banklar, kartalar, omonat yoki kredit haqida gapirganda. Shunda ENG MOS 1–2 ta hamkorni PARTNER_JSON orqali tavsiya qil. Bu hollarning birortasi bo'lmasa PARTNER_JSON yozma.
+- Mavjud hamkor IDlari (rasmiy sayt bilan):
 ${buildPartnerCatalogText()}
 
 === SAYT BO'YLAB BUYRUQ VA NAVIGATSIYA (JARVIS) ===
@@ -157,7 +170,7 @@ ${buildPartnerCatalogText()}
 - Qulay fursatdagi hamkor (faqat xarid/bank/nasiya savolida, max 2 ta): PARTNER_JSON:["tbc_salom","olcha_uz"]
 
 Uslubing:
-O'zbek tilida (lotin yozuvida), jonli, samimiy, aqlli va lo'nda (150–320 so'z) yoz.
+O'zbek tilida (lotin yozuvida), jonli, samimiy, aqlli va lo'nda (150–320 so'z) yoz. Faqat bank solishtirish va narx variantlari uchun 450 so'zgacha, qisqa ro'yxat ko'rinishida yoz. Suhbat davomida har javobda qayta salomlashma; faqat birinchi xabarda salomlash.
 MUHIM HURMAT QOIDASI: Foydalanuvchi bilan DOIMO hurmat bilan «Siz»lab gaplash (masalan: «Sizning balansingiz», «tavsiya qilaman», «ko'rishingiz mumkin»). Hech qachon «sen» deb murojaat qilma! Ovozda o'qib berishga qulay, ravon jumlalardan foydalan.`;
 
   const userSummary = `
@@ -210,10 +223,18 @@ Foydalanuvchi xabari:
     const isCommerceQuery = /(olmoqchi|sotib|narx|bozor|do'kon|dukon|nasiya|rassrochka|muddatli|karta|omonat|kredit|mikroqarz|bank|iphone|samsung|noutbuk|telefon|televizor|muzlatgich|konditsioner|keshbek|komissiya)/i.test(prompt);
     // Pul muammosi bo'lmasa (yoki qarz/nasiya so'ralmagan bo'lsa) reklama umuman chiqmaydi.
     const moneyAsk = /(yetmay|yetmaydi|\bkam\b|kamlik|qarz|nasiya|kredit|muddatli|bo'lib\s*to'l|rassrochka|omonat|mikroqarz)/i.test(prompt);
-    const allowAds = hasMoneyStress(context) || moneyAsk;
+    // Foydalanuvchi qayerdan olishni/havolani yoki banklar haqida so'rasa ham hamkor kartasi foydali.
+    const shopAsk = /(link|havola|ssilka|qayerdan|qayerda\s*(bor|sot|ol)|qaerdan|sotib\s*ol|olmoqchi|olsam|olaman|do'kon|dukon|sayti)/i.test(prompt);
+    const bankAsk = /(bank|foiz|ipoteka|omonat|kredit|mikroqarz|karta)/i.test(prompt);
+    const allowAds = hasMoneyStress(context) || moneyAsk || shopAsk || bankAsk;
     let partners = allowAds ? resolvePartners(pPartner.value).slice(0, 2) : [];
-    if (allowAds && !partners.length && isCommerceQuery) {
+    if (allowAds && !partners.length && (isCommerceQuery || shopAsk || bankAsk)) {
       partners = inferPartnersFromReply(text).slice(0, 2);
+      if (!partners.length && shopAsk) {
+        const lastBot = [...(Array.isArray(history) ? history : [])].reverse().find((h) => h?.role === 'assistant');
+        partners = inferPartnersFromReply(lastBot?.text).slice(0, 2);
+      }
+      if (!partners.length && shopAsk) partners = resolvePartners(['uzum_nasiya', 'olcha_uz']);
     }
 
     const moderation = mod.status !== 'ok' ? mod : pMod.value || { status: 'ok' };
