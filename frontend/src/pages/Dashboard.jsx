@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Bell, ChartColumn, CreditCard, Crown, Minus, PiggyBank, Plus, Repeat, Sparkles, TrendingDown, TrendingUp, Wallet } from 'lucide-react';
+import { Bell, ChartColumn, ChevronDown, ChevronUp, CreditCard, Crown, Minus, PiggyBank, Plus, Repeat, Sparkles, TrendingDown, TrendingUp, Wallet } from 'lucide-react';
 import AdviceCard from '../components/AdviceCard';
 import DailyPlanCard from '../components/DailyPlan';
 import { MissingDaysCard } from '../components/DayFill';
@@ -33,6 +33,8 @@ export default function Dashboard({ go }) {
   const empty = !transactions.length && !debts.length && !goals.length;
   const [showPro, setShowPro] = useState(false);
   const isPro = pro.isPro; // faqat serverdan (store.jsx); mahalliy tugma bilan yoqib bo'lmaydi
+  // Oddiy foydalanuvchi uchun asosiy narsalar tepada, murakkab tahlillar «Batafsil» ortida.
+  const more = settings.homeMore === true;
 
   return (
     <div className="space-y-4">
@@ -95,18 +97,7 @@ export default function Dashboard({ go }) {
         <QuickEntry />
       </div>
 
-      {/* Mizan AI — Moliyaviy Salomatlik Indeksi, 3 ta CFO Maslahat va Dangasa Rejimi */}
-      <FinancialHealthCard onOpenAssistant={() => go('yordamchi')} />
-
-      <div className="grid gap-4 md:grid-cols-2 md:items-start">
-        <HabitCard />
-        <MonthReportCard />
-      </div>
-
-      <div className="grid gap-4 xl:grid-cols-2 xl:items-start">
-        <ReminderCard />
-        <MissingDaysCard />
-      </div>
+      <ReminderCard />
 
       {reminders.length > 0 && (
         <Card className="border-ochre/35 bg-[#1B160C]/85">
@@ -138,63 +129,12 @@ export default function Dashboard({ go }) {
         <Stat label="Shu hafta xarajat" value={money(ws.expense)} icon={ChartColumn} sub={`${dateLabel(week.from)} – ${dateLabel(week.to)}`} />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3 xl:items-start">
-        <Card>
-          <CardTitle icon={ChartColumn} action={<Button variant="subtle" size="sm" onClick={() => go('hisobot')}>Batafsil</Button>}>
-            Pul qayerga ketyapti
-          </CardTitle>
-          {ms.categories.length === 0 ? (
-            <Empty title="Bu oy hali xarajat yo'q" />
-          ) : (
-            <ul className="space-y-3">
-              {ms.categories.slice(0, 5).map((c) => {
-                const cat = categoryOf(c.id);
-                return (
-                  <li key={c.id}>
-                    <div className="mb-1 flex justify-between text-sm">
-                      <span className="font-medium text-plaster/85">{cat.uz}</span>
-                      <span className="tabular-nums text-plaster/60">
-                        {money(c.sum)} · {percent(c.pct)}
-                      </span>
-                    </div>
-                    <div className="h-2.5 overflow-hidden rounded-full bg-[#061228] ring-1 ring-plaster/10">
-                      <div className="h-full rounded-full" style={{ width: `${c.pct * 100}%`, background: cat.color }} />
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-          {ms.categories.length > 0 && (
-            <p className="mt-4 rounded-xl border border-turq/30 bg-turq/12 px-3 py-2 text-sm text-turq-soft">
-              «{categoryOf(ms.categories[0].id).uz}» ni 10% kamaytirsangiz, bu oydagi xarajat bo'yicha <b>{money(ms.categories[0].sum * 0.1)}</b> qoladi.
-            </p>
-          )}
-        </Card>
+      <div className="grid gap-4 md:grid-cols-2 md:items-start">
+        <HabitCard />
+        <MonthReportCard />
+      </div>
 
-        <Card>
-          <CardTitle icon={Repeat} action={<Estimate />}>
-            Odat tuzog'i
-          </CardTitle>
-          {habits.length === 0 ? (
-            <Empty title="Takrorlanuvchi xarajat topilmadi" text="Bir xil nomli xarajat kamida 3 marta, turli kunlarda yozilsa, shu yerda oylik narxi chiqadi." />
-          ) : (
-            <ul className="space-y-2.5">
-              {habits.map((h) => (
-                <li key={h.key} className="rounded-xl border border-ochre/30 bg-ochre/12 px-3 py-2.5">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="font-semibold text-plaster">{h.title}</span>
-                    <span className="font-bold text-[#F2C46B] tabular-nums">~{money(h.monthly)} / oy</span>
-                  </div>
-                  <div className="text-xs text-plaster/65">
-                    {h.count} marta, {frequencyLabel(h.interval)}, o'rtacha {money(h.avg)}. Yiliga ~{money(h.yearly)}.
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-
+      <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
         <Card>
           <CardTitle icon={PiggyBank} action={<Button variant="subtle" size="sm" onClick={() => go('maqsadlar')}>Barchasi</Button>}>
             Maqsadlar
@@ -224,9 +164,6 @@ export default function Dashboard({ go }) {
           )}
         </Card>
 
-        <AdviceCard />
-        <WeeklyCard />
-
         <Card>
           <CardTitle icon={Wallet} action={<Button variant="subtle" size="sm" onClick={() => go('yozuvlar')}>Barchasi</Button>}>
             Oxirgi yozuvlar
@@ -242,6 +179,88 @@ export default function Dashboard({ go }) {
           )}
         </Card>
       </div>
+
+      <button
+        type="button"
+        aria-expanded={more}
+        onClick={() => actions.setSetting('homeMore', !more)}
+        className="flex w-full items-center justify-between gap-3 rounded-2xl border border-plaster/14 bg-plaster/5 px-4 py-3 text-left transition hover:border-ochre/40"
+      >
+        <span>
+          <span className="block text-sm font-semibold text-plaster">{more ? 'Batafsil tahlilni yashirish' : 'Batafsil tahlilni ko\'rsatish'}</span>
+          <span className="block text-xs text-plaster/55">Moliyaviy indeks, maslahatlar, haftalik jamlanma, pul qayerga ketyapti, odatlar</span>
+        </span>
+        {more ? <ChevronUp className="size-5 shrink-0 text-ochre" aria-hidden /> : <ChevronDown className="size-5 shrink-0 text-ochre" aria-hidden />}
+      </button>
+
+      {more && (
+        <>
+          {/* Mizan AI — Moliyaviy Salomatlik Indeksi, 3 ta CFO Maslahat va Dangasa Rejimi */}
+          <FinancialHealthCard onOpenAssistant={() => go('yordamchi')} />
+          <MissingDaysCard />
+
+          <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3 xl:items-start">
+            <Card>
+              <CardTitle icon={ChartColumn} action={<Button variant="subtle" size="sm" onClick={() => go('hisobot')}>Batafsil</Button>}>
+                Pul qayerga ketyapti
+              </CardTitle>
+              {ms.categories.length === 0 ? (
+                <Empty title="Bu oy hali xarajat yo'q" />
+              ) : (
+                <ul className="space-y-3">
+                  {ms.categories.slice(0, 5).map((c) => {
+                    const cat = categoryOf(c.id);
+                    return (
+                      <li key={c.id}>
+                        <div className="mb-1 flex justify-between text-sm">
+                          <span className="font-medium text-plaster/85">{cat.uz}</span>
+                          <span className="tabular-nums text-plaster/60">
+                            {money(c.sum)} · {percent(c.pct)}
+                          </span>
+                        </div>
+                        <div className="h-2.5 overflow-hidden rounded-full bg-[#061228] ring-1 ring-plaster/10">
+                          <div className="h-full rounded-full" style={{ width: `${c.pct * 100}%`, background: cat.color }} />
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+              {ms.categories.length > 0 && (
+                <p className="mt-4 rounded-xl border border-turq/30 bg-turq/12 px-3 py-2 text-sm text-turq-soft">
+                  «{categoryOf(ms.categories[0].id).uz}» ni 10% kamaytirsangiz, bu oydagi xarajat bo'yicha <b>{money(ms.categories[0].sum * 0.1)}</b> qoladi.
+                </p>
+              )}
+            </Card>
+
+            <Card>
+              <CardTitle icon={Repeat} action={<Estimate />}>
+                Odat tuzog'i
+              </CardTitle>
+              {habits.length === 0 ? (
+                <Empty title="Takrorlanuvchi xarajat topilmadi" text="Bir xil nomli xarajat kamida 3 marta, turli kunlarda yozilsa, shu yerda oylik narxi chiqadi." />
+              ) : (
+                <ul className="space-y-2.5">
+                  {habits.map((h) => (
+                    <li key={h.key} className="rounded-xl border border-ochre/30 bg-ochre/12 px-3 py-2.5">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span className="font-semibold text-plaster">{h.title}</span>
+                        <span className="font-bold text-[#F2C46B] tabular-nums">~{money(h.monthly)} / oy</span>
+                      </div>
+                      <div className="text-xs text-plaster/65">
+                        {h.count} marta, {frequencyLabel(h.interval)}, o'rtacha {money(h.avg)}. Yiliga ~{money(h.yearly)}.
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+
+            <AdviceCard />
+            <WeeklyCard />
+          </div>
+        </>
+      )}
 
       {form && <TransactionForm initial={form} onSave={actions.addTx} onClose={() => setForm(null)} />}
       <ProModal open={showPro} onClose={() => setShowPro(false)} />

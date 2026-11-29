@@ -54,21 +54,22 @@ function inferPartnersFromReply(text) {
   return resolvePartners(hits);
 }
 
+// Gemini 3 modellari javobdan oldin uzoq "o'ylaydi". Suhbat uchun past daraja yetarli va bir necha marta tezroq.
+const THINK_LEVEL = process.env.AI_THINK_LEVEL || 'low';
+
 async function callGemini({ model, key, systemPrompt, contents, timeoutMs = 18000 }) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    signal: AbortSignal.timeout(timeoutMs),
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: systemPrompt }] },
-      contents,
-      generationConfig: {
-        temperature: 0.65,
-        maxOutputTokens: 4096,
-      },
-    }),
-  });
+  const post = (generationConfig) =>
+    fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(timeoutMs),
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: systemPrompt }] }, contents, generationConfig }),
+    });
+  const base = { temperature: 0.65, maxOutputTokens: 2048 };
+  let res = THINK_LEVEL === 'off' ? await post(base) : await post({ ...base, thinkingConfig: { thinkingLevel: THINK_LEVEL } });
+  // Model thinkingConfig ni qabul qilmasa, odatiy sozlama bilan qayta urinamiz.
+  if (res.status === 400 && THINK_LEVEL !== 'off') res = await post(base);
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     throw new Error(err.error?.message || `API error ${res.status}`);
@@ -112,9 +113,11 @@ export async function askJarvisAI({ prompt, context = {}, history = [], apiKey }
     };
   }
 
+  // Jonli ma'lumot sekin bo'lsa kutib o'tirmaymiz: 1,5 soniyada kelmasa, AI bazaviy bilim bilan javob beradi.
+  const withBudget = (p, ms) => Promise.race([p.catch(() => ''), new Promise((r) => setTimeout(() => r(''), ms))]);
   const [liveMarket, liveSearch] = await Promise.all([
-    getLiveMarketContext().catch(() => ''),
-    searchLiveInternet(prompt).catch(() => ''),
+    withBudget(getLiveMarketContext(), 1500),
+    withBudget(searchLiveInternet(prompt), 1500),
   ]);
 
   const systemPrompt = `
@@ -203,7 +206,7 @@ Foydalanuvchi xabari:
     let rawText = '';
     let usedModel = PRIMARY_MODEL;
     try {
-      rawText = await callGemini({ model: PRIMARY_MODEL, key, systemPrompt, contents, timeoutMs: 18000 });
+      rawText = await callGemini({ model: PRIMARY_MODEL, key, systemPrompt, contents, timeoutMs: 15000 });
     } catch {
       usedModel = FALLBACK_MODEL;
       rawText = await callGemini({ model: FALLBACK_MODEL, key, systemPrompt, contents, timeoutMs: 12000 });
