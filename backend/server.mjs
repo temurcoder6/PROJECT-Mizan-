@@ -169,6 +169,13 @@ CREATE TABLE IF NOT EXISTS support_tickets (
 );
 CREATE INDEX IF NOT EXISTS idx_tickets_user ON support_tickets(user_id);
 CREATE INDEX IF NOT EXISTS idx_tickets_status ON support_tickets(status, created_at);
+CREATE TABLE IF NOT EXISTS app_ratings (
+  device_hash TEXT PRIMARY KEY,
+  stars INTEGER NOT NULL,
+  comment TEXT NOT NULL DEFAULT '',
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS telegram_links (
   code_hash TEXT PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -308,6 +315,11 @@ const q = {
   deleteAllSessions: db.prepare('DELETE FROM sessions WHERE user_id = ?'),
   insTicket: db.prepare('INSERT INTO support_tickets (user_id, category, message, contact, context, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)'),
   ticketsByUser: db.prepare('SELECT id, category, message, status, reply, created_at, updated_at FROM support_tickets WHERE user_id = ? ORDER BY id DESC LIMIT 50'),
+  ratingUpsert: db.prepare(`INSERT INTO app_ratings (device_hash, stars, comment, created_at, updated_at) VALUES (?, ?, ?, ?, ?)
+    ON CONFLICT(device_hash) DO UPDATE SET stars = excluded.stars, comment = excluded.comment, updated_at = excluded.updated_at`),
+  ratingSummary: db.prepare('SELECT COUNT(*) AS count, COALESCE(AVG(stars), 0) AS avg FROM app_ratings'),
+  ratingByStars: db.prepare('SELECT stars, COUNT(*) AS n FROM app_ratings GROUP BY stars'),
+  ratingComments: db.prepare("SELECT stars, comment, updated_at FROM app_ratings WHERE comment != '' ORDER BY updated_at DESC LIMIT 12"),
   adminTickets: db.prepare('SELECT t.id, t.category, t.message, t.contact, t.context, t.status, t.reply, t.created_at, t.updated_at, u.username FROM support_tickets t LEFT JOIN users u ON u.id = t.user_id ORDER BY t.id DESC LIMIT 100'),
   replyTicket: db.prepare("UPDATE support_tickets SET status = ?, reply = CASE WHEN ? != '' THEN ? ELSE reply END, updated_at = ? WHERE id = ?"),
   adminUsers: db.prepare(`
@@ -444,6 +456,7 @@ const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const attempts = new Map();
 const registrations = new Map();
 const supportLimit = new Map();
+const ratingLimit = new Map();
 const globalLimit = new Map();
 const writeLimit = new Map();
 const oauthLimit = new Map();
@@ -1035,6 +1048,32 @@ async function api(req, res, pathname, url) {
     const now = Date.now();
     const r = q.insTicket.run(user ? user.id : null, category, message, str(body.contact, 120), str(body.context, 200), now, now);
     return send(res, 201, { id: Number(r.lastInsertRowid) });
+  }
+
+  if (pathname === '/api/rating' && method === 'POST') {
+    if (tooMany(ratingLimit, ip, 20, 3600000)) throw new HttpError(429, "Juda ko'p baho yuborildi. Keyinroq urinib ko'ring.");
+    const body = await readJSON(req);
+    const stars = Number(body.stars);
+    const device = typeof body.deviceId === 'string' ? body.deviceId.trim() : '';
+    if (!Number.isInteger(stars) || stars < 1 || stars > 5) throw new HttpError(400, "Baho 1 dan 5 gacha bo'lishi kerak.");
+    if (device.length < 16 || device.length > 80) throw new HttpError(400, "Qurilma identifikatori noto'g'ri.");
+    const comment = typeof body.comment === 'string' ? body.comment.replace(CONTROL, '').trim().slice(0, 200) : '';
+    hit(ratingLimit, ip, 3600000);
+    const now = Date.now();
+    q.ratingUpsert.run(sha(`rating:${device}`), stars, comment, now, now);
+    return send(res, 200, { ok: true });
+  }
+
+  if (pathname === '/api/rating' && method === 'GET') {
+    const s = q.ratingSummary.get();
+    const byStars = Object.fromEntries([1, 2, 3, 4, 5].map((n) => [n, 0]));
+    for (const row of q.ratingByStars.all()) byStars[row.stars] = row.n;
+    return send(res, 200, {
+      count: Number(s.count) || 0,
+      average: Math.round((Number(s.avg) || 0) * 10) / 10,
+      byStars,
+      comments: q.ratingComments.all().map((c) => ({ stars: c.stars, comment: c.comment, at: c.updated_at })),
+    });
   }
 
   if (pathname === '/api/support/mine' && method === 'GET') {

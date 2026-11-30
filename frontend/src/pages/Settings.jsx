@@ -6,6 +6,7 @@ import ReferralBlock from '../components/ReferralBlock';
 import { Button, Card, CardTitle, Field, Toggle, inputCls } from '../components/ui';
 import { setLiteOverride } from '../lib/perf';
 import { playWelcome } from '../lib/sound';
+import { RateCard, RatingSummaryCard } from '../components/Rating';
 import { DEPENDS_ON_DEVICE, NEXT_STAGE, WORKS_NOW } from '../lib/status';
 import { VOICE_LANGS, voiceInputSupported, voiceOutputSupported } from '../lib/voice';
 import { exportCSV, exportJSON, useStore } from '../store';
@@ -127,6 +128,9 @@ export default function Settings({ go }) {
           </div>
         </div>
       </Card>
+
+      <RateCard />
+      <RatingSummaryCard />
 
       <AccountCard />
       <TelegramCard />

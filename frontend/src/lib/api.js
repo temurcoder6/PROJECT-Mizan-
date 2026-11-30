@@ -46,6 +46,8 @@ export const api = {
   recoveryCode: (password) => call('POST', '/recovery-code', { password }),
   support: (payload) => call('POST', '/support', payload),
   mySupport: () => call('GET', '/support/mine'),
+  rate: (payload) => call('POST', '/rating', payload),
+  ratings: () => call('GET', '/rating'),
   adminOverview: () => call('GET', '/admin/overview'),
   adminTickets: () => call('GET', '/admin/tickets'),
   adminUsers: (q = '') => call('GET', `/admin/users${q ? `?q=${encodeURIComponent(q)}` : ''}`),
