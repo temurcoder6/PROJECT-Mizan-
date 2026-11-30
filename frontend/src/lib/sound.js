@@ -37,6 +37,10 @@ function playOnce(key) {
     const done = (ok) => {
       a.removeEventListener('ended', onEnd);
       a.removeEventListener('error', onErr);
+      // iOS qulf ekranda "Now Playing" pleyerini shu vaqtgacha ushlab turadi: elementni bo'shatamiz
+      a.pause();
+      a.removeAttribute('src');
+      a.load();
       resolve(ok);
     };
     const onEnd = () => done(true);
