@@ -57,7 +57,7 @@ export default function ReferralBlock() {
         <Gift className="size-4 text-ochre" aria-hidden /> Do'stingizni taklif qiling
       </div>
       <p className="mt-1 text-xs leading-relaxed text-plaster/70">
-        Do'stingiz shu havola orqali yangi hisob ochsa, ikkalangizga ham {info.bonusDays} kunlik Mizan Pro beriladi. Faqat yangi hisob uchun va bir marta; bir oyda
+        Do'stingiz shu havola orqali yangi hisob ochsa, siz {info.bonusDays} kunlik Mizan Pro bonus olasiz. Faqat yangi hisob uchun va bir marta; bir oyda
         eng ko'pi bilan {info.monthlyMax} ta mukofot.
       </p>
       <div className="mt-3 flex gap-2">

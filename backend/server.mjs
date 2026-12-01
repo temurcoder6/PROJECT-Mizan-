@@ -1300,7 +1300,7 @@ async function api(req, res, pathname, url) {
       rewardedReferrer = monthCount < cfg.monthlyMax;
       db.prepare('INSERT INTO referrals (referrer_id, referee_id, ip_hash, rewarded, created_at) VALUES (?, ?, ?, ?, ?)')
         .run(referrer.id, user.id, ipHash, rewardedReferrer ? 1 : 0, Date.now());
-      extendPro(user.id, cfg.bonusDays);
+      // Faqat referrer Pro bonus oladi (yangi foydalanuvchi emas)
       if (rewardedReferrer) extendPro(referrer.id, cfg.bonusDays);
       db.exec('COMMIT');
     } catch (e) {
