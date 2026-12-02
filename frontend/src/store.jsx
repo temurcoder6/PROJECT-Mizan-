@@ -40,7 +40,6 @@ export const DEFAULT_SETTINGS = {
   uiScript: 'lat',
   autoSpeak: true,
   swipeNav: true,
-  cameraGestures: false,
   voiceAlerts: false,
 };
 

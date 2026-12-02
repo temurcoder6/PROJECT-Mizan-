@@ -1767,7 +1767,7 @@ const SECURITY_HEADERS = {
   'X-Frame-Options': 'SAMEORIGIN',
   'Referrer-Policy': 'same-origin',
   'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self'; frame-ancestors 'self'",
-  'Permissions-Policy': 'microphone=(self), camera=(self), geolocation=()',
+  'Permissions-Policy': 'microphone=(self), camera=(), geolocation=()',
 };
 
 export const server = http.createServer(async (req, res) => {
