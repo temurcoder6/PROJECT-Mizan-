@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MIZAN — Hakamlar uchun Taqdimot</title>
+  <style>
+    :root {
+      --bg-light: #FAF8F3;
+      --bg-warm: #F2EDE2;
+      --bg-dark: #0D3B2E;
+      --bg-charcoal: #141A18;
+      --ink: #161B19;
+      --ink-muted: #525E59;
+      --emerald: #0D6E52;
+      --emerald-bright: #149670;
+      --copper: #C85A32;
+      --gold: #D49A2A;
+      --card: #FFFFFF;
+      --border: #E2DBD0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #111513;
+      color: var(--ink);
+      overflow: hidden;
+    }
+
+    .deck {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slide {
+      display: none;
+      width: min(1200px, 96vw);
+      height: min(675px, 88vh);
+      background: var(--bg-light);
+      border-radius: 24px;
+      padding: 48px 56px;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.45);
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow-y: auto;
+      animation: fadeIn 0.28s ease-out;
+    }
+    .slide.active { display: flex; }
+
+    .slide.dark {
+      background: linear-gradient(135deg, #0D3B2E 0%, #08241C 100%);
+      color: #FAF8F3;
+    }
+    .slide.charcoal {
+      background: linear-gradient(135deg, #181D1B 0%, #101312 100%);
+      color: #FAF8F3;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--emerald);
+    }
+    .slide.dark .top-bar, .slide.charcoal .top-bar { color: #7EE0BE; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(13, 110, 82, 0.1);
+      color: var(--emerald);
+      border: 1px solid rgba(13, 110, 82, 0.2);
+    }
+    .slide.dark .pill, .slide.charcoal .pill {
+      background: rgba(126, 224, 190, 0.14);
+      color: #7EE0BE;
+      border-color: rgba(126, 224, 190, 0.28);
+    }
+
+    h1 {
+      font-size: clamp(32px, 4.5vw, 58px);
+      line-height: 1.08;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+    h2 {
+      font-size: clamp(26px, 3.2vw, 40px);
+      line-height: 1.15;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 18px;
+    }
+    .lead {
+      font-size: clamp(16px, 1.6vw, 20px);
+      line-height: 1.55;
+      color: var(--ink-muted);
+      max-width: 760px;
+    }
+    .slide.dark .lead, .slide.charcoal .lead { color: rgba(250, 248, 243, 0.78); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 16px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 4px 16px rgba(22, 27, 25, 0.04);
+    }
+    .slide.dark .card, .slide.charcoal .card {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: none;
+    }
+
+    .card-num {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--copper);
+      margin-bottom: 6px;
+    }
+    .slide.dark .card-num, .slide.charcoal .card-num { color: #F5B942; }
+
+    .card h3 {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .card p, .card li {
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--ink-muted);
+    }
+    .slide.dark .card p, .slide.charcoal .card p,
+    .slide.dark .card li, .slide.charcoal .card li { color: rgba(250, 248, 243, 0.78); }
+
+    .formula-box {
+      background: #FFFFFF;
+      border: 2px solid var(--emerald);
+      border-radius: 20px;
+      padding: 24px 28px;
+      margin: 18px 0;
+      font-size: clamp(16px, 1.8vw, 22px);
+      font-weight: 700;
+      color: var(--emerald);
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(13, 110, 82, 0.08);
+    }
+
+    .accent-copper { color: var(--copper); }
+    .accent-emerald { color: var(--emerald); }
+    .accent-gold { color: #F5B942; }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--ink-muted);
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      margin-top: 16px;
+    }
+    .slide.dark .footer, .slide.charcoal .footer {
+      color: rgba(250, 248, 243, 0.55);
+      border-top-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .controls {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(20, 26, 24, 0.9);
+      backdrop-filter: blur(10px);
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.14);
+      z-index: 50;
+    }
+    .controls button {
+      background: rgba(255,255,255,0.1);
+      color: #FAF8F3;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .controls button:hover { background: var(--emerald-bright); }
+    .controls span {
+      color: #FAF8F3;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 0 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    a.btn-link {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      background: var(--emerald);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .slide.dark a.btn-link { background: #F5B942; color: #141A18; }
+
+    @media (max-width: 768px) {
+      .slide { padding: 26px 22px; height: 90vh; border-radius: 16px; }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      body { overflow: visible; background: #fff; }
+      .deck { display: block; height: auto; }
+      .slide { display: flex !important; width: 100%; height: 100vh; page-break-after: always; box-shadow: none; border-radius: 0; }
+      .controls { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck">
+
+    <!-- SLIDE 1: TITLE -->
+    <section class="slide dark active">
+      <div class="top-bar">
+        <span>MIZAN · FINTECH STARTAP</span>
+        <span class="pill">Hakamlar uchun taqdimot · 2026</span>
+      </div>
+      <div>
+        <h1 style="margin-bottom: 18px;">
+          Oy oxirida <span class="accent-gold">«pulim qayerga ketdi?»</span> demang.<br />
+          Bugunni rejalang.
+        </h1>
+        <p class="lead">
+          O'zbekiston bozori uchun yaratilgan shaxsiy moliya va kunlik pul rejasi platformasi:
+          naqd pul, bank kartalari, qarzlar, maqsadlar va Mizan AI bitta ekotizimda.
+        </p>
+        <div class="grid-3" style="margin-top: 28px;">
+          <div class="card">
+            <div class="card-num">1 kunlik</div>
+            <p>Aniq sarflash limiti formulasi</p>
+          </div>
+          <div class="card">
+            <div class="card-num">Naqd + Karta</div>
+            <p>Bank ilovalari ko'rmaydigan naqd pullar ham nazoratda</p>
+          </div>
+          <div class="card">
+            <div class="card-num">Mizan AI</div>
+            <p>O'zbek tilida aqlli maslahatchi va firibgarlikdan himoya</p>
+          </div>
+        </div>
+      </div>
+      <div class="footer">
+        <span>Muallif: Temur (@temurcoder6)</span>
+        <span>mizan-app-14ef.onrender.com</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: MUAMMO -->
+    <section class="slide">
+      <div class="top-bar">
+        <span>01 · MUAMMO</span>
+        <span class="pill">Nima uchun Mizan kerak?</span>
+      </div>
+      <div>
+        <h2>Odamlar pulni <span class="accent-copper">yozmaydi</span>, bank ilovalari esa <span class="accent-copper">hammasini ko'rmaydi</span></h2>
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-num">01</div>
+            <h3>Naqd pul ko'rinmaydi</h3>
+            <p>Click, Payme va bank ilovalari faqat karta o'tkazmalarini ko'radi. Bozor, yo'lkira va uydagi naqd pul hisobdan tushib qoladi.</p>
+          </div>
+          <div class="card">
+            <div class="card-num">02</div>
+            <h3>Bugun qancha sarflash mumkin?</h3>
+            <p>Oylikning 15-kunida hisobda pul bor, lekin ijara, qarz va maqsadni ayirganda bugun qancha ishlatish xavfsiz ekanini odam bilmaydi.</p>
+          </div>
+          <div class="card">
+            <div class="card-num">03</div>
+            <h3>Daftar uch kunda tashlanadi</h3>
+            <p>Murakkab Excel va chet el ilovalari noqulay. Foydalanuvchi har bir mayda xarajatni yozishdan tez charchaydi.</p>
+          </div>
+        </div>
+      </div>
+      <div class="footer">
+        <span>Muammo tahlili</span>
+        <span>2 / 9</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: YECHIM -->
+    <section class="slide">
+      <div class="top-bar">
+        <span>02 · YECHIM</span>
+        <span class="pill">Ochiq va halol formula</span>
+      </div>
+      <div>
+        <h2>Asosiy yangilik: <span class="accent-emerald">Kunlik erkin summa</span></h2>
+        <p class="lead">Mizan taxmin qilmaydi — siz kiritgan raqamlar asosida bugungi xavfsiz sarflash limitini soniyada hisoblab beradi.</p>
+        <div class="formula-box">
+          Bugungi limit = (Qo'ldagi pul − Majburiy to'lovlar − Yaqin qarzlar − Maqsad ajratmasi) ÷ Daromadgacha kunlar
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Hisobi doim ochiq</h3>
+            <p>Foydalanuvchi «Hisob qanday chiqdi» tugmasi orqali har bir so'm qayerdan ayirilganini ko'ra oladi.</p>
+          </div>
+          <div class="card">
+            <h3>Unutilgan kun muammo emas</h3>
+            <p>Bir kun yozish esdan chiqsa, ertasi kuni umumiy summani bitta yozuv bilan to'ldirish yoki «Xarajat bo'lmadi» belgisini qo'yish mumkin.</p>
+          </div>
+        </div>
+      </div>
+      <div class="footer">
+        <span>Asosiy mexanika</span>
+        <span>3 / 9</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: ASOSIY IMKONIYATLAR -->
+    <section class="slide">
+      <div class="top-bar">
+        <span>03 · MAHSULOT</span>
+        <span class="pill">Ishlayotgan funksiyalar</span>
+      </div>
+      <div>
+        <h2>Bitta ilovada to'liq moliyaviy nazorat</h2>
+        <div class="grid-4">
+          <div class="card">
+            <h3>💳 Kartalar va Naqd hamyon</h3>
+            <p>Uzcard, Humo, Visa va naqd pul hamyonlari alohida ko'rinishda. CVV/PIN hech qachon so'ralmaydi.</p>
+          </div>
+          <div class="card">
+            <h3>🎯 Maqsadlar rejasi</h3>
+            <p>Telefon, ta'lim yoki uy uchun maqsad qo'yilsa, tizim haftalik va kunlik ajratmani avtomatik hisoblaydi.</p>
+          </div>
+          <div class="card">
+            <h3>🤝 Qarzlar jadvali</h3>
+            <p>Olingan va berilgan qarzlar, qaytarish muddati yaqinlashganda ogohlantirishlar.</p>
+          </div>
+          <div class="card">
+            <h3>📊 Moliyaviy salomatlik</h3>
+            <p>Daromad/xarajat nisbati, odat tuzoqlari (masalan, kunlik kofe/taksi yig'indisi) va oylik hisobot.</p>
+          </div>
+        </div>
+      </div>
+      <div class="footer">
+        <span>Funksional imkoniyatlar</span>
+        <span>4 / 9</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: MIZAN AI VA XAVFSIZLIK -->
+    <section class="slide dark">
+      <div class="top-bar">
+        <span>04 · SUN'IY INTELLEKT VA HIMOYA</span>
+        <span class="pill">Mizan AI + Anti-Scam</span>
+      </div>
+      <div>
+        <h2>O'zbek tilidagi AI maslahatchi va <span class="accent-gold">Firibgarlikka qarshi qalqon</span></h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>🤖 Mizan AI Yordamchi</h3>
+            <ul style="padding-left: 18px; space-y: 6px;">
+              <li>Matn yoki ovoz orqali xarajat/daromad kiritish (tasdiq kartasi bilan).</li>
+              <li>O'zbekiston banklari (TBC, Uzum, Anorbank, AVO, Kapitalbank) shartlarini solishtirish.</li>
+              <li>Telegram bot bilan yagona baza sinxronizatsiyasi.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>🛡️ Shubhali SMS va Skrinshot tekshiruvi</h3>
+            <ul style="padding-left: 18px;">
+              <li>Foydalanuvchi shubhali xabar yoki skrinshotni yuklaydi.</li>
+              <li>Mizan AI firibgarlik belgilarini (soxta havola, kod so'rash) darhol aniqlaydi.</li>
+              <li>Qoidalarni buzish va spamdan himoyalangan moderatsiya tizimi.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="footer">
+        <span>Sun'iy intellekt va xavfsizlik</span>
+        <span>5 / 9</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: XAVFSIZLIK ARXITEKTURASI -->
+    <section class="slide">
+      <div class="top-bar">
+        <span>05 · ISHONCH VA XAVFSIZLIK</span>
+        <span class="pill">Zero-Bank-Credentials</span>
+      </div>
+      <div>
+        <h2>Foydalanuvchi mablag'iga <span class="accent-emerald">nol xavf</span></h2>
+        <div class="grid-3">
+          <div class="card">
+            <h3>🔒 Bank paroli so'ralmaydi</h3>
+            <p>16 xonali karta raqami, amal qilish muddati, PIN yoki CVV/CVC kiritilmaydi — server ularni 400 xato bilan rad etadi.</p>
+          </div>
+          <div class="card">
+            <h3>🛡️ Kuchli shifrlash</h3>
+            <p>Parollar `scrypt` tuzlangan xesh bilan saqlanadi. Google va GitHub OAuth, CSRF himoyasi va API rate-limit joriy etilgan.</p>
+          </div>
+          <div class="card">
+            <h3>📤 Ma'lumot egasi — foydalanuvchi</h3>
+            <p>Istalgan payt barcha ma'lumotlarni JSON/CSV formatda yuklab olish yoki hisobni butunlay o'chirish mumkin.</p>
+          </div>
+        </div>
+      </div>
+      <div class="footer">
+        <span>Xavfsizlik standartlari</span>
+        <span>6 / 9</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: TEXNIK ARXITEKTURA -->
+    <section class="slide charcoal">
+      <div class="top-bar">
+        <span>06 · TEXNOLOGIYA</span>
+        <span class="pill">Full-Stack JavaScript</span>
+      </div>
+      <div>
+        <h2>Tezkor, yengil va mobilga mos arxitektura</h2>
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-num">Frontend</div>
+            <h3>React + Vite + Tailwind</h3>
+            <p>iOS va Android mobil ekranlariga to'liq moslashtirilgan, PWA (offline kesh) qo'llab-quvvatlovi va interaktiv 3D namoyish.</p>
+          </div>
+          <div class="card">
+            <div class="card-num">Backend</div>
+            <h3>Node.js + SQLite</h3>
+            <p>Yengil va tezkor REST API, avtomatik zaxira nusxalar (VACUUM INTO), 70+ frontend va 140+ backend testlar.</p>
+          </div>
+          <div class="card">
+            <div class="card-num">Admin & Cloud</div>
+            <h3>Render + Maxfiy Admin</h3>
+            <p>Rivojlanish, foydalanuvchilar, shikoyatlar va CPA hamkorlik statistikasini boshqaruvchi parollangan 4-bo'limli Admin Panel.</p>
+          </div>
+        </div>
+      </div>
+      <div class="footer">
+        <span>Texnik stek</span>
+        <span>7 / 9</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: BIZNES MODEL -->
+    <section class="slide">
+      <div class="top-bar">
+        <span>07 · BIZNES MODEL</span>
+        <span class="pill">Monetizatsiya rejasi</span>
+      </div>
+      <div>
+        <h2>Foydalanuvchi uchun bepul asos + <span class="accent-copper">shaffof daromad</span></h2>
+        <div class="grid-3">
+          <div class="card">
+            <h3>1. Freemium (Mizan Pro)</h3>
+            <p>Asosiy xarajat, reja va qarzlar bepul. Kengaytirilgan oilaviy byudjet, chuqur AI tahlil va hisobotlar — oylik obuna.</p>
+          </div>
+          <div class="card">
+            <h3>2. B2B Hamkorlik (CPA)</h3>
+            <p>Foydalanuvchi ehtiyojiga mos bank kartalari (TBC Salom, Uzum, Anorbank) yoki do'konlar tavsiyasi orqali hamkorlik komissiyasi.</p>
+          </div>
+          <div class="card">
+            <h3>3. Halol yondashuv</h3>
+            <p>Foydalanuvchining shaxsiy moliyaviy ma'lumotlari hech qachon uchinchi shaxslarga yoki banklarga sotilmaydi.</p>
+          </div>
+        </div>
+      </div>
+      <div class="footer">
+        <span>Barqaror o'sish modeli</span>
+        <span>8 / 9</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: JONLI DEMO -->
+    <section class="slide dark">
+      <div class="top-bar">
+        <span>08 · JONLI DEMO</span>
+        <span class="pill">Hozir sinab ko'ring</span>
+      </div>
+      <div>
+        <h1 style="margin-bottom: 14px;">E'tiboringiz uchun rahmat!</h1>
+        <p class="lead">Loyiha hozir internetda jonli ishlamoqda. Istalgan qurilmadan kirib sinab ko'rishingiz mumkin:</p>
+        <div class="grid-2" style="margin-top: 24px;">
+          <div class="card">
+            <h3>🌐 Jonli Sayt va Ilova</h3>
+            <p style="margin-bottom: 10px;">Asosiy sahifa, Google orqali kirish, Mizan AI va 47 soniyalik video:</p>
+            <a class="btn-link" href="https://mizan-app-14ef.onrender.com" target="_blank">mizan-app-14ef.onrender.com</a>
+          </div>
+          <div class="card">
+            <h3>💻 GitHub Manba Kodi</h3>
+            <p style="margin-bottom: 10px;">Barcha frontend, backend va test kodlari ochiq:</p>
+            <a class="btn-link" href="https://github.com/temurcoder6/PROJECT-Mizan-" target="_blank">github.com/temurcoder6/PROJECT-Mizan-</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer">
+        <span>Savol-javobga tayyormiz</span>
+        <span>9 / 9</span>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="controls">
+    <button type="button" onclick="prev()">← Oldingi</button>
+    <span id="counter">1 / 9</span>
+    <button type="button" onclick="next()">Keyingi →</button>
+    <button type="button" onclick="window.print()">PDF / Chop etish</button>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const counter = document.getElementById('counter');
+    let idx = 0;
+
+    function show(n) {
+      slides[idx].classList.remove('active');
+      idx = (n + slides.length) % slides.length;
+      slides[idx].classList.add('active');
+      counter.textContent = `${idx + 1} / ${slides.length}`;
+    }
+    function next() { show(idx + 1); }
+    function prev() { show(idx - 1); }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        e.preventDefault();
+        next();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        prev();
+      }
+    });
+  </script>
+</body>
+</html>
