@@ -10,6 +10,14 @@ import { Button, Card, CardTitle, MoneyInput, inputCls } from './ui';
 
 const SELECTABLE_CATEGORIES = EXPENSE_CATEGORIES.filter((c) => c.id !== 'kunjami');
 
+const QUICK_PRESETS = [
+  { title: 'Non', amount: 5000, category: 'oziq' },
+  { title: "Yo'lkira", amount: 2000, category: 'transport' },
+  { title: 'Taksi', amount: 15000, category: 'transport' },
+  { title: 'Tushlik', amount: 35000, category: 'oziq' },
+  { title: 'Kofe', amount: 18000, category: 'oziq' },
+];
+
 export default function QuickEntry() {
   const { transactions, actions } = useStore();
   const [amount, setAmount] = useState('');
@@ -229,6 +237,22 @@ export default function QuickEntry() {
           </div>
         </div>
       )}
+
+      <div className="mt-3">
+        <p className="mb-1.5 text-[11px] font-semibold tracking-wide text-plaster/45 uppercase">1 bosishda tezkor shablonlar</p>
+        <div className="flex flex-wrap gap-1.5">
+          {QUICK_PRESETS.map((p) => (
+            <button
+              key={p.title}
+              type="button"
+              onClick={() => save({ category: p.category, name: p.title, sum: p.amount })}
+              className="rounded-xl border border-turq/25 bg-turq/10 px-2.5 py-1 text-xs font-medium text-plaster/90 transition hover:border-turq/60 hover:bg-turq/20"
+            >
+              + {p.title} · {money(p.amount)}
+            </button>
+          ))}
+        </div>
+      </div>
 
       {hint && <p className="mt-2 text-sm text-[#F2C46B]">{hint}</p>}
       {toast && (

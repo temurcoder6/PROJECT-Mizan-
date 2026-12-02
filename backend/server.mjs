@@ -1474,25 +1474,37 @@ async function api(req, res, pathname, url) {
 
   if (pathname === '/api/admin/claim' && method === 'POST') {
     const user = requireUser(req);
+    const key = `${clientIp(req)}|admin-claim|${user.id}`;
+    if (tooMany(attempts, key, 6, 600000)) throw new HttpError(429, "Juda ko'p xato urinish. 10 daqiqadan keyin urinib ko'ring.");
     const body = await readJSON(req);
     const passcode = str(body?.passcode || '', 128);
     const adminPass = process.env.ADMIN_PASSWORD || 'MizanAdmin2026!';
-    if (!passcode || passcode !== adminPass) {
+    const a = Buffer.from(passcode);
+    const b = Buffer.from(adminPass);
+    if (!passcode || a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+      hit(attempts, key, 600000);
       throw new HttpError(401, "Maxfiy admin paroli noto'g'ri.");
     }
+    attempts.delete(key);
     q.setAdminRole.run(1, user.id);
     const updated = q.userById.get(user.id);
     return send(res, 200, { ok: true, user: userPayload(updated) });
   }
 
   if (pathname === '/api/admin/login' && method === 'POST') {
+    const key = `${clientIp(req)}|admin-login`;
+    if (tooMany(attempts, key, 6, 600000)) throw new HttpError(429, "Juda ko'p xato urinish. 10 daqiqadan keyin urinib ko'ring.");
     const body = await readJSON(req);
     const passcode = str(body?.passcode || '', 128);
     const username = str(body?.username || 'admin', 32).trim().toLowerCase() || 'admin';
     const adminPass = process.env.ADMIN_PASSWORD || 'MizanAdmin2026!';
-    if (!passcode || passcode !== adminPass) {
+    const a = Buffer.from(passcode);
+    const b = Buffer.from(adminPass);
+    if (!passcode || a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+      hit(attempts, key, 600000);
       throw new HttpError(401, "Maxfiy admin paroli noto'g'ri.");
     }
+    attempts.delete(key);
     let u = q.userByName.get(username);
     if (!u) {
       const salt = crypto.randomBytes(16);
@@ -1765,6 +1777,9 @@ async function api(req, res, pathname, url) {
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'SAMEORIGIN',
+  'X-Permitted-Cross-Domain-Policies': 'none',
+  'Cross-Origin-Resource-Policy': 'same-origin',
+  'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
   'Referrer-Policy': 'same-origin',
   'Content-Security-Policy': "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' blob: data: https://odml.pa.googleapis.com; frame-ancestors 'self'",
   'Permissions-Policy': 'microphone=(self), camera=(self), geolocation=()',

@@ -68,3 +68,15 @@
    Har kunlik uzluksiz zanjir va Moliyaviy salomatlik indeksi foydalanuvchiga o'sishini ko'rsatib, qiziqishni saqlaydi.
 5. **Shaxsiy foyda hissi («Odat tuzoqlari»):**  
    Ilova 10 kundan keyin foydalanuvchiga mayda xarajatlar (masalan, kunlik kofe/taksi oyiga 360 ming so'mga chiqayotgani) va maqsadga necha kun qolganini ko'rsatadi — odam **natija ko'rgani uchun** qaytib kiradi.
+6. **1 bosishlik tezkor shablon tugmalar:**  
+   Bosh sahifada *Non, Yo'lkira, Taksi, Tushlik, Kofe* kabi kundalik xarajatlar bitta bosishda yoziladi — raqam terishga ham hojat qolmaydi.
+
+---
+
+## 3. Sayt Xavfsizligi — Hakamlar uchun nutq matni
+
+> «Hurmatli hakamlar, moliyaviy ilovada eng muhim narsa — **ishonch va xavfsizlik**. Biz Mizan'da foydalanuvchi mablag'iga nol xavf tamoyilini qo'llaganmiz:
+> 1. **Bank paroli, PIN va CVV hech qachon so'ralmaydi:** Foydalanuvchi faqat karta nomi va oxirgi 4 raqamini kiritadi. Server esa 16 xonali karta raqami, PIN yoki CVV kabi maydonlarni avtomatik `400` xato bilan rad etadi.
+> 2. **Kuchli shifrlash va sessiya himoyasi:** Barcha parollar `scrypt` tuzlangan xesh bilan saqlanadi, sessiya tokenlari faqat xesh ko'rinishida bazada turadi (`HttpOnly` cookie), Google va GitHub OAuth esa bir martalik `state` orqali CSRF hujumidan himoyalangan.
+> 3. **Hujumlarga qarshi qalqon:** Kirish va Admin panelida **Brute-force (parol terish) cheklovi** (`timingSafeEqual` + 6 xato urinishdan keyin 10 daqiqa bloklash), API tezlik chegarasi (rate-limit), `Content-Security-Policy` (CSP), `X-Frame-Options`, `Cross-Origin-Resource-Policy` va yo'l hujumlaridan himoya yoqilgan (12+ maxsus xavfsizlik testi bilan tekshirilgan).
+> 4. **AI Firibgarlik tekshiruvi va ma'lumot egasi:** Foydalanuvchi shubhali SMS yoki skrinshotni Mizan AI orqali tekshirtira oladi, hamda istalgan payt barcha ma'lumotlarini JSON/CSV formatda yuklab olib, hisobini butunlay o'chira oladi.»
