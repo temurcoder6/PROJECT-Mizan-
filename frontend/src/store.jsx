@@ -39,8 +39,6 @@ export const DEFAULT_SETTINGS = {
   voiceLang: 'uz-UZ',
   uiScript: 'lat',
   autoSpeak: true,
-  swipeNav: true,
-  cameraGestures: false,
   voiceAlerts: false,
 };
 
