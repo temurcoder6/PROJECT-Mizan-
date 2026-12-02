@@ -123,6 +123,60 @@ export default function Settings({ go }) {
             </div>
             <Toggle label="Mikrofon roziligi" checked={settings.voiceConsent} onChange={(v) => actions.setSetting('voiceConsent', v)} />
           </div>
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p className="font-semibold text-plaster">Qo'l bilan boshqarish (Havoda ishora)</p>
+                <p className="text-xs text-plaster/55">Faqat qo'l va barmoqlarni taniydi — yuz yoki bosh harakati ta'sir qilmaydi, hech qanday video ko'rinmaydi.</p>
+              </div>
+              <Toggle label="Qo'l bilan boshqarish" checked={Boolean(settings.cameraGestures)} onChange={(v) => actions.setSetting('cameraGestures', v)} />
+            </div>
+
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p className="font-semibold text-plaster">Ekranda surish (Swipe & Zoom)</p>
+                <p className="text-xs text-plaster/55">Ekranda surish, 2-barmoq bosish va chimdish orqali boshqarish.</p>
+              </div>
+              <Toggle label="Ekranda surish" checked={settings.swipeNav !== false} onChange={(v) => actions.setSetting('swipeNav', v)} />
+            </div>
+
+            {(settings.swipeNav !== false || settings.cameraGestures) && (
+              <div className="rounded-xl border border-turq/25 bg-[#071633]/90 p-3 text-xs text-plaster/80 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-bold text-turq-soft">Imo-ishora qo'llanmasi</span>
+                  <div className="flex shrink-0 items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => window.dispatchEvent(new CustomEvent('mizan:zoom', { detail: { scale: 0.9 } }))}
+                      className="rounded-md border border-plaster/15 px-2 py-0.5 text-[11px] font-semibold hover:border-ochre/45"
+                    >
+                      90%
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => window.dispatchEvent(new CustomEvent('mizan:zoom', { detail: { scale: 1 } }))}
+                      className="rounded-md border border-turq/35 bg-turq/10 px-2 py-0.5 text-[11px] font-semibold text-turq-soft"
+                    >
+                      100%
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => window.dispatchEvent(new CustomEvent('mizan:zoom', { detail: { scale: 1.15 } }))}
+                      className="rounded-md border border-plaster/15 px-2 py-0.5 text-[11px] font-semibold hover:border-ochre/45"
+                    >
+                      115%
+                    </button>
+                  </div>
+                </div>
+                <ul className="grid gap-1.5 sm:grid-cols-2 text-[11px] text-plaster/70">
+                  <li>• <strong className="text-plaster">✋ Ochiq kaft / ✊ Musht:</strong> Yaqinlashtirish / Uzoqlashtirish</li>
+                  <li>• <strong className="text-plaster">← / → Qo'l silkitish (yoki surish):</strong> Bo'limlar orasida o'tish</li>
+                  <li>• <strong className="text-plaster">☝️ 1 barmoq (yoki ↑ surish):</strong> Mizan AI'ni ochish</li>
+                  <li>• <strong className="text-plaster">✌️ 2 barmoq (yoki 2x bosish):</strong> Tez yozish / Yozuvlar</li>
+                </ul>
+              </div>
+            )}
+          </div>
           <div className="flex items-center justify-between gap-4">
             <div>
               <p className="font-semibold text-plaster">Mizan AI saytni boshqarsin</p>
