@@ -1,4 +1,4 @@
-const CACHE = 'mizan-v33';
+const CACHE = 'mizan-v34';
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/', '/icon.svg', '/manifest.webmanifest'])));
