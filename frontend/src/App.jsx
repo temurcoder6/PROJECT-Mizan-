@@ -7,6 +7,7 @@ import { ReminderWatcher } from './components/Insights';
 import MizanOrb from './components/MizanOrb';
 import GestureControl from './components/GestureControl';
 import ScriptSync from './components/ScriptSync';
+import { getUiLang, LANG_OPTIONS } from './lib/i18n';
 import { LITE } from './lib/perf';
 import { DEMO, StoreProvider, useStore } from './store';
 
@@ -59,7 +60,8 @@ function readHash() {
 
 function Shell() {
   const [route, setRoute] = useState(readHash);
-  const { auth, conflict, settings } = useStore();
+  const { auth, conflict, settings, actions } = useStore();
+  const uiLang = getUiLang(settings);
   const [conflictHidden, setConflictHidden] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [hoveredDock, setHoveredDock] = useState(null);
@@ -243,6 +245,21 @@ function Shell() {
           </button>
 
           <div className="flex items-center gap-2">
+            {!DEMO && (
+              <select
+                data-no-translate="1"
+                aria-label="Language"
+                value={LANG_OPTIONS.find((x) => x.ui === uiLang)?.code || 'uz-UZ'}
+                onChange={(e) => actions.setLanguage(e.target.value)}
+                className="rounded-xl border border-plaster/14 bg-plaster/5 px-2 py-1.5 text-xs font-semibold text-plaster/85 outline-none transition hover:border-ochre/45"
+              >
+                {LANG_OPTIONS.map((o) => (
+                  <option key={o.code} value={o.code} className="bg-[#0B1733] text-plaster">
+                    {o.short}
+                  </option>
+                ))}
+              </select>
+            )}
             {!DEMO && <AlertBell go={go} />}
             {chip}
             <button

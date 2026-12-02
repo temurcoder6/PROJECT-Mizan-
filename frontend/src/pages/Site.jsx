@@ -12,6 +12,7 @@ import { OchreRule, Reveal } from '../components/Reveal';
 import Storyboard from '../components/Storyboard';
 import { MoneyInput } from '../components/ui';
 import { money, parseDigits } from '../lib/format';
+import { getUiLang, LANG_OPTIONS } from '../lib/i18n';
 import { DEPENDS_ON_DEVICE, NEXT_STAGE, WORKS_NOW } from '../lib/status';
 import { useStore } from '../store';
 
@@ -91,7 +92,8 @@ function Logo() {
 
 function Nav({ page, onOpen }) {
   const [open, setOpen] = useState(false);
-  const { auth } = useStore();
+  const { auth, settings, actions } = useStore();
+  const uiLang = getUiLang(settings);
   const signedIn = auth.status === 'in' && auth.user;
   return (
     <header className="app-glass sticky top-0 z-40 border-b border-plaster/12">
@@ -110,6 +112,19 @@ function Nav({ page, onOpen }) {
           ))}
         </nav>
         <div className="flex items-center gap-2">
+          <select
+            data-no-translate="1"
+            aria-label="Language"
+            value={LANG_OPTIONS.find((x) => x.ui === uiLang)?.code || 'uz-UZ'}
+            onChange={(e) => actions.setLanguage(e.target.value)}
+            className="rounded-md border border-plaster/20 bg-plaster/8 px-2 py-1.5 text-xs font-semibold text-plaster outline-none transition hover:border-turq/60"
+          >
+            {LANG_OPTIONS.map((o) => (
+              <option key={o.code} value={o.code} className="bg-[#0B1733] text-plaster">
+                {o.short}
+              </option>
+            ))}
+          </select>
           <a
             href="#/kirish"
             aria-current={page === '/kirish' ? 'page' : undefined}

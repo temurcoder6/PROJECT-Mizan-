@@ -85,14 +85,21 @@ export default function Settings({ go }) {
               ))}
             </select>
           </Field>
-          <Field label="Ilova yozuvi (O'zbek alifbosi)">
-            <select className={inputCls} value={settings.uiScript || 'lat'} onChange={(e) => actions.setSetting('uiScript', e.target.value)}>
-              <option value="lat">O'zbekcha (Lotin)</option>
-              <option value="cyrl">Ўзбекча (Кирилл)</option>
-            </select>
-          </Field>
-          <Field label="Ovozli kiritish va AI tili (4 til)" hint={voiceInputSupported ? undefined : "Bu brauzerda ovozli kiritish yo'q. Chrome yoki Edge kerak."}>
-            <select className={inputCls} value={settings.voiceLang} onChange={(e) => actions.setSetting('voiceLang', e.target.value)}>
+          <Field label="Sayt, ovoz va AI tili (4 til)" hint={voiceInputSupported ? undefined : "Bu brauzerda ovozli kiritish yo'q. Chrome yoki Edge kerak."}>
+            <select
+              data-no-translate="1"
+              className={inputCls}
+              value={
+                settings.voiceLang === 'ru-RU' || settings.uiScript === 'ru'
+                  ? 'ru-RU'
+                  : settings.voiceLang === 'en-US' || settings.uiScript === 'en'
+                    ? 'en-US'
+                    : settings.voiceLang === 'uz-Cyrl-UZ' || settings.uiScript === 'cyrl'
+                      ? 'uz-Cyrl-UZ'
+                      : 'uz-UZ'
+              }
+              onChange={(e) => actions.setLanguage(e.target.value)}
+            >
               {VOICE_LANGS.map((l) => (
                 <option key={l.value} value={l.value}>
                   {l.label}

@@ -174,8 +174,16 @@ ${buildPartnerCatalogText()}
 - Qulay fursatdagi hamkor (faqat xarid/bank/nasiya savolida, max 2 ta): PARTNER_JSON:["tbc_salom","olcha_uz"]
 
 Uslubing:
-${context.uiLang === 'uz-cyrl' ? "O'zbek tilida KIRILL yozuvida (Ўзбекча кирилл алифбосида: «ў», «қ», «ғ», «ҳ»)" : "O'zbek tilida (lotin yozuvida)"}, jonli, samimiy, aqlli va lo'nda (150–320 so'z) yoz. Faqat bank solishtirish va narx variantlari uchun 450 so'zgacha, qisqa ro'yxat ko'rinishida yoz. Suhbat davomida har javobda qayta salomlashma; faqat birinchi xabarda salomlash.
-MUHIM HURMAT QOIDASI: Foydalanuvchi bilan DOIMO hurmat bilan «Siz»lab gaplash (masalan: «Sizning balansingiz», «tavsiya qilaman», «ko'rishingiz mumkin»). Hech qachon «sen» deb murojaat qilma! Ovozda o'qib berishga qulay, ravon jumlalardan foydalan.`;
+${
+  context.uiLang === 'ru'
+    ? "Отвечай ТОЛЬКО НА РУССКОМ ЯЗЫКЕ, живо, дружелюбно, уважительно на «Вы» и кратко (150–320 слов). Для сравнения банков и цен — до 450 слов списком. Не здоровайся повторно в середине диалога."
+    : context.uiLang === 'en'
+      ? "Respond ONLY IN ENGLISH, friendly, polite, clear, and concise (150–320 words). Up to 450 words as a short list for bank/price comparisons. Do not greet repeatedly mid-conversation."
+      : context.uiLang === 'uz-cyrl'
+        ? "O'zbek tilida KIRILL yozuvida (Ўзбекча кирилл алифбосида: «ў», «қ», «ғ», «ҳ»)"
+        : "O'zbek tilida (lotin yozuvida)"
+}, jonli, samimiy, aqlli va lo'nda (150–320 so'z) yoz. Faqat bank solishtirish va narx variantlari uchun 450 so'zgacha, qisqa ro'yxat ko'rinishida yoz. Suhbat davomida har javobda qayta salomlashma; faqat birinchi xabarda salomlash.
+MUHIM HURMAT QOIDASI: Foydalanuvchi bilan DOIMO hurmat bilan murojaat qil (o'zbekchada «Siz», ruschada «Вы», inglizchada muloyim uslub). Ovozda o'qib berishga qulay, ravon jumlalardan foydalan.`;
 
   const userSummary = `
 [Foydalanuvchining joriy Mizan ma'lumotlari]

@@ -457,7 +457,32 @@ export function StoreProvider({ children }) {
       markBillPaid: (id, date) =>
         setRawProfile((p) => ({ ...normProfile(p), bills: normProfile(p).bills.map((b) => (b.id === id ? { ...b, paidThrough: date } : b)) })),
 
-      setSetting: (key, value) => setSettings((s) => ({ ...DEFAULT_SETTINGS, ...s, [key]: value })),
+      setSetting: (key, value) =>
+        setSettings((s) => {
+          const next = { ...DEFAULT_SETTINGS, ...s, [key]: value };
+          if (key === 'voiceLang') {
+            next.uiScript =
+              value === 'ru-RU' ? 'ru' : value === 'en-US' ? 'en' : value === 'uz-Cyrl-UZ' ? 'cyrl' : 'lat';
+          } else if (key === 'uiScript') {
+            next.voiceLang =
+              value === 'ru' ? 'ru-RU' : value === 'en' ? 'en-US' : value === 'cyrl' ? 'uz-Cyrl-UZ' : 'uz-UZ';
+          }
+          return next;
+        }),
+      setLanguage: (code) =>
+        setSettings((s) => {
+          const voiceLang =
+            code === 'ru' || code === 'ru-RU'
+              ? 'ru-RU'
+              : code === 'en' || code === 'en-US'
+                ? 'en-US'
+                : code === 'uz-cyrl' || code === 'cyrl' || code === 'uz-Cyrl-UZ'
+                  ? 'uz-Cyrl-UZ'
+                  : 'uz-UZ';
+          const uiScript =
+            voiceLang === 'ru-RU' ? 'ru' : voiceLang === 'en-US' ? 'en' : voiceLang === 'uz-Cyrl-UZ' ? 'cyrl' : 'lat';
+          return { ...DEFAULT_SETTINGS, ...s, voiceLang, uiScript };
+        }),
 
       pushMessage: (msg) => setChat((c) => [...c, msg]),
       setDraftStatus: (msgId, draftId, status) =>

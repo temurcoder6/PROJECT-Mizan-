@@ -11,6 +11,7 @@ import { adPartnerIds, pickPartners } from '../lib/assistant/partnerAds';
 import { categoryLabel, methodLabel } from '../lib/categories';
 import { debtRemaining, goalPlan, inRange, periodRange, summarize } from '../lib/finance';
 import { addDays, dateLabel, formatDigitsInput, money, parseDigits, todayISO, uid } from '../lib/format';
+import { getUiLang } from '../lib/i18n';
 import { dailyPlan } from '../lib/plan';
 import { listen, voiceInputSupported, VOICE_LANGS } from '../lib/voice';
 import { useStore } from '../store';
@@ -399,14 +400,21 @@ export default function Assistant({ go }) {
     setNotice('');
 
     // Tezkor sayt navigatsiyasi buyruqlari
+    const currentLang = getUiLang(settings);
     if (go) {
       const nav = LOCAL_NAV_ROUTES.find((r) => r.rx.test(input));
       if (nav) {
+        const navMsg =
+          currentLang === 'ru'
+            ? `Хорошо, открываю раздел **${nav.label}**!`
+            : currentLang === 'en'
+              ? `Sure, opening **${nav.label}**!`
+              : `Xo'p, hozir **${nav.label}** bo'limiga o'tamiz!`;
         const navReply = {
           id: uid(),
           role: 'assistant',
-          lang: 'uz',
-          text: `Xo'p, hozir **${nav.label}** bo'limiga o'tamiz!`,
+          lang: currentLang,
+          text: navMsg,
           action: { action: 'navigate', page: nav.page, label: nav.label },
         };
         actions.pushMessage(navReply);
@@ -432,7 +440,7 @@ export default function Assistant({ go }) {
           balance: plan.status === 'ok' || plan.status === 'deficit' ? plan.cash : totalCards,
           dailyLimit: plan.status === 'ok' ? Math.round(plan.leftToday) : 0,
           todaySpent,
-          uiLang: settings.uiScript === 'cyrl' || settings.voiceLang === 'uz-Cyrl-UZ' ? 'uz-cyrl' : 'uz',
+          uiLang: currentLang,
           monthIncome: ms.income,
           monthExpense: ms.expense,
           cards: (store.cards || []).map((c) => ({ label: c.label, network: c.network, balance: c.balance })),

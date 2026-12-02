@@ -82,6 +82,9 @@
       background: linear-gradient(135deg, #0F2942 0%, #134E5E 100%);
       color: #FAF8F3;
     }
+    .slide.theme-violet {
+      background: linear-gradient(135deg, #F5F3FF 0%, #EDE9FE 100%);
+    }
 
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(8px); }
@@ -106,6 +109,7 @@
     .slide.theme-slate .top-bar { color: #C4B5FD; }
     .slide.theme-rose .top-bar { color: #BE123C; }
     .slide.theme-teal .top-bar { color: #67E8F9; }
+    .slide.theme-violet .top-bar { color: #6D28D9; }
 
     .pill {
       display: inline-flex;
@@ -143,6 +147,7 @@
     .slide.theme-indigo .pill { background: rgba(67, 56, 202, 0.1); color: #4338CA; border-color: rgba(67, 56, 202, 0.22); }
     .slide.theme-amber .pill { background: rgba(180, 83, 9, 0.1); color: #B45309; border-color: rgba(180, 83, 9, 0.22); }
     .slide.theme-rose .pill { background: rgba(190, 18, 60, 0.1); color: #BE123C; border-color: rgba(190, 18, 60, 0.22); }
+    .slide.theme-violet .pill { background: rgba(109, 40, 217, 0.1); color: #6D28D9; border-color: rgba(109, 40, 217, 0.22); }
 
     h1 {
       font-size: clamp(32px, 4.5vw, 58px);
@@ -577,14 +582,47 @@
       </div>
       <div class="footer">
         <span>Ommalashuv strategiyasi</span>
-        <span>9 / 10</span>
+        <span>9 / 11</span>
       </div>
     </section>
 
-    <!-- SLIDE 10: JONLI DEMO + QR -->
+    <!-- SLIDE 10: KELAJAK REJASI (ROADMAP) -->
+    <section class="slide theme-violet">
+      <div class="top-bar">
+        <span>09 · KELAJAK REJASI (ROADMAP 2026–2027)</span>
+        <span class="pill">To'lovli & Murakkab Tizimlar</span>
+      </div>
+      <div>
+        <h2>Keyingi katta bosqichlar: <span style="color:#6D28D9;">to'lovli va B2B yechimlar</span></h2>
+        <div class="grid-4">
+          <div class="card">
+            <h3>🏦 Open Banking API</h3>
+            <p>Humo, Uzcard, Click va Payme bilan ruxsatli integratsiya: karta xarajatlari avtomatik tushadi.</p>
+          </div>
+          <div class="card">
+            <h3>💳 Ichki to'lov va Keshbek</h3>
+            <p>Ilova ichidan kommunal, mobil va qarz to'lovlari hamda hamkor do'konlardan real keshbek.</p>
+          </div>
+          <div class="card">
+            <h3>🏪 Kichik Biznes moduli</h3>
+            <p>Do'kon va yakka tadbirkorlar uchun kassa oqimi, foyda-zarar (P&amp;L) va soliq eslatmalari (B2B Pro).</p>
+          </div>
+          <div class="card">
+            <h3>👨‍👩‍👧 Oilaviy hamyon &amp; PDF</h3>
+            <p>Bir nechta oila a'zosi bitta byudjetni birga yuritishi, ovozli real-vaqt AI va banklar uchun rasmiy PDF audit.</p>
+          </div>
+        </div>
+      </div>
+      <div class="footer">
+        <span>Strategik rivojlanish xaritasi</span>
+        <span>10 / 11</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 11: JONLI DEMO + QR -->
     <section class="slide dark">
       <div class="top-bar">
-        <span>09 · HOZIROQ SINAB KO'RING</span>
+        <span>10 · HOZIROQ SINAB KO'RING</span>
         <span class="pill">Jonli Sayt · QR Kod</span>
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:36px;flex-wrap:wrap;">
@@ -623,7 +661,7 @@
       </div>
       <div class="footer">
         <span style="font-size:18px;font-weight:800;color:#FAF8F3;">E'tiboringiz uchun katta rahmat!</span>
-        <span>10 / 10 · Temur Xolliyev</span>
+        <span>11 / 11 · Temur Xolliyev</span>
       </div>
     </section>
 
@@ -631,7 +669,7 @@
 
   <div class="controls">
     <button type="button" id="btn-prev">← Oldingi</button>
-    <span id="counter">1 / 10</span>
+    <span id="counter">1 / 11</span>
     <button type="button" id="btn-next">Keyingi →</button>
     <button type="button" id="btn-print">PDF / Chop etish</button>
   </div>
