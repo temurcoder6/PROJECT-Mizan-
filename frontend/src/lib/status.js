@@ -26,8 +26,8 @@ export const DEPENDS_ON_DEVICE = [
 ];
 
 export const NEXT_STAGE = [
-  "Ilova uchun brauzer push eslatma",
-  "Katta til modeli (AI) — so'rovlar himoyalangan holda bajariladi",
-  "Pochta orqali kirish (ixtiyoriy), foydalanuvchilar ko'payganda kuchliroq ma'lumotlar bazasiga o'tish",
-  "Oilaviy umumiy maqsad, PDF hisobot, Android ilova",
+  "Click / Payme kabi ichki to'lov tizimi, P2P o'tkazmalar va bank Open Banking integratsiyasi",
+  "Rivojlangan Telegram bot: chek rasmidan yozish, ovozli kiritish va bot orqali tezkor to'lov",
+  "Ilova uchun brauzer push eslatma va kichik biznes (B2B Pro) moduli",
+  "Oilaviy umumiy maqsad va hamyon, rasmiy PDF hisobot, Android ilova",
 ];
