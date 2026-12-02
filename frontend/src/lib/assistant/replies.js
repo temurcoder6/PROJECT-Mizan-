@@ -37,8 +37,8 @@ const UZ = {
   goalNoDeadline: (g, rem) => `«${g}» uchun yana ${money(rem)} kerak. Muddat kiritilmagan, shuning uchun haftalik summani hisoblab bo'lmaydi.`,
   goalPlan: (g, p, saved, target) =>
     `«${g}»: ${money(saved)} / ${money(target)} yig'ilgan. Yana ${money(p.remaining)} kerak, ${p.daysLeft} kun qoldi.\n` +
-    `Haftasiga ${money(p.perWeek)}, oyiga ${money(p.perMonth)} yig'ish kerak.\n` +
-    `Hisob: ${money(p.remaining)} ÷ ${fmtWeeks(p.weeks)} hafta. Har hafta bir xil summa yig'ilsa shunday bo'ladi.`,
+    `Kuniga ${money(p.perDay || Math.round(p.remaining / Math.max(1, p.daysLeft)))}, haftasiga ${money(p.perWeek)}, oyiga ${money(p.perMonth)} yig'ish kerak.\n` +
+    `Hisob: ${money(p.remaining)} ÷ ${p.daysLeft} kun (${fmtWeeks(p.weeks)} hafta).`,
   wishAsk: (have) =>
     `Bu xarajat emas, maqsad. Hech narsa saqlanmadi.${have ? ` Qo'lingizda ${money(have)} borligini ko'rdim.` : ''}
 ` +

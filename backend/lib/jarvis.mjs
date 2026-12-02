@@ -169,6 +169,7 @@ ${buildPartnerCatalogText()}
 === STRUKTURAVIY TEGLAR (FAQAT O'RINLI BO'LSA JAVOB OXIRIDA) ===
 - Maqsad yaratish: ACTION_JSON:{"action":"create_goal","name":"Qisqa nom","target":15000000,"daily":85000,"months":6}
   - Agar foydalanuvchi narxni o'zi aytmagan va jonli ma'lumotda aniq narx topilmagan bo'lsa, narxni o'ylab topma: javobda «taxminiy narx» deb yoz va ACTION_JSON ga "estimated":true qo'sh. Foydalanuvchi qo'lidagi pulni "saved" maydoniga yoz.
+- MAQSADGA QANCHA QOLDI SAVOLI: Agar foydalanuvchi «maqsadimga yetishimga qancha qoldi», «qancha kun qoldi», «kuniga/oyiga qancha yig'ay» deb so'rasa, yuqoridagi Maqsadlar ro'yxatidagi aniq tayyor raqamlardan (remaining, daysLeft, perDay, perWeek, perMonth) foydalanib DARHOL ayting: necha kun qolganini, qancha summa yetishmasligini, hamda kuniga, haftasiga va oyiga qanchadan yig'ish kerakligini aniq ko'rsating. Agar ro'yxat bo'sh bo'lsa, halol «hali saqlangan maqsadingiz yo'q» deb ayting va maqsad tuzishni taklif qiling.
 - Xarajat/daromad qayd etish: DRAFT_JSON:{"type":"expense","title":"Kofe","amount":50000,"category":"oziq"}
 - Qulay fursatdagi hamkor (faqat xarid/bank/nasiya savolida, max 2 ta): PARTNER_JSON:["tbc_salom","olcha_uz"]
 

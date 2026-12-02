@@ -9,7 +9,7 @@ import { api } from '../lib/api';
 import { respond } from '../lib/assistant/assistant';
 import { adPartnerIds, pickPartners } from '../lib/assistant/partnerAds';
 import { categoryLabel, methodLabel } from '../lib/categories';
-import { debtRemaining, inRange, periodRange, summarize } from '../lib/finance';
+import { debtRemaining, goalPlan, inRange, periodRange, summarize } from '../lib/finance';
 import { addDays, dateLabel, formatDigitsInput, money, parseDigits, todayISO, uid } from '../lib/format';
 import { dailyPlan } from '../lib/plan';
 import { listen, voiceInputSupported, VOICE_LANGS } from '../lib/voice';
@@ -435,7 +435,22 @@ export default function Assistant({ go }) {
           monthIncome: ms.income,
           monthExpense: ms.expense,
           cards: (store.cards || []).map((c) => ({ label: c.label, network: c.network, balance: c.balance })),
-          goals: (store.goals || []).map((g) => ({ name: g.name, target: g.target, saved: g.saved, deadline: g.deadline })),
+          goals: (store.goals || []).map((g) => {
+            const p = goalPlan(g, today);
+            return {
+              name: g.name,
+              target: g.target,
+              saved: g.saved,
+              deadline: g.deadline,
+              remaining: p.remaining,
+              daysLeft: p.daysLeft,
+              perDay: p.daysLeft > 0 ? Math.round(p.remaining / p.daysLeft) : 0,
+              perWeek: Math.round(p.perWeek || 0),
+              perMonth: Math.round(p.perMonth || 0),
+              done: p.done,
+              overdue: p.overdue,
+            };
+          }),
           debts: (store.debts || []).map((d) => ({ person: d.person, remaining: debtRemaining(d), direction: d.direction, dueDate: d.dueDate })),
           recentTx: (store.transactions || []).slice(0, 8).map((t) => ({ type: t.type, title: t.title, amount: t.amount, category: t.category, date: t.date })),
         };

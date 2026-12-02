@@ -119,17 +119,10 @@ export default function Settings({ go }) {
           </div>
           <div className="flex items-center justify-between gap-4">
             <div>
-              <p className="font-semibold text-plaster">Qo'l imo-ishorasi (Kamera)</p>
-              <p className="text-xs text-plaster/55">Kameraga qo'lni chapga/o'ngga silkitib bo'limlarni almashtirish (katta ekran va taqdimot uchun). Istalgan payt o'chirib qo'yish mumkin.</p>
+              <p className="font-semibold text-plaster">Ekranda qo'l imo-ishorasi (Swipe)</p>
+              <p className="text-xs text-plaster/55">Kamerasiz! Ekranda barmoq yoki kursor bilan chapga/o'ngga surib bo'limlarni almashtiradi. Istalgan payt o'chirish mumkin.</p>
             </div>
-            <Toggle label="Qo'l imo-ishorasi (Kamera)" checked={Boolean(settings.handGestures)} onChange={(v) => actions.setSetting('handGestures', v)} />
-          </div>
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <p className="font-semibold text-plaster">Ekranda surib o'tish (Swipe)</p>
-              <p className="text-xs text-plaster/55">Telefonda barmoq bilan chapga/o'ngga surib bo'limlarni almashtiradi.</p>
-            </div>
-            <Toggle label="Ekranda surib o'tish" checked={settings.swipeNav !== false} onChange={(v) => actions.setSetting('swipeNav', v)} />
+            <Toggle label="Ekranda qo'l imo-ishorasi" checked={settings.swipeNav !== false} onChange={(v) => actions.setSetting('swipeNav', v)} />
           </div>
           <div className="flex items-center justify-between gap-4">
             <div>
