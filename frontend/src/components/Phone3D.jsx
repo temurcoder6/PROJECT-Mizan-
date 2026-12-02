@@ -181,7 +181,7 @@ export default function Phone3D({ route, className = '', iframeRef, runKey = 0, 
             willChange: motion ? 'transform' : undefined,
           }}
         >
-          <div ref={floatEl} className={motion && inView ? 'animate-float lite-static' : ''} style={{ transformStyle: 'preserve-3d', WebkitTransformStyle: 'preserve-3d' }}>
+          <div ref={floatEl} className={motion && inView ? 'animate-float3d lite-static' : ''} style={{ transformStyle: 'preserve-3d', WebkitTransformStyle: 'preserve-3d' }}>
             {EDGES.map(([tz, bg], i) => (
               <span
                 key={i}
@@ -261,7 +261,6 @@ export default function Phone3D({ route, className = '', iframeRef, runKey = 0, 
                           height: `${SCREEN_H}px`,
                           transform: `scale(${SCREEN_SCALE})`,
                           transformOrigin: 'top left',
-                          contain: 'paint',
                         }}
                       />
                     </div>
