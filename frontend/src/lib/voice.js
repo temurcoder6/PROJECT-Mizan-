@@ -15,7 +15,8 @@ export function unlockAudio() {
 }
 
 export const VOICE_LANGS = [
-  { value: 'uz-UZ', label: "O'zbek" },
+  { value: 'uz-UZ', label: "O'zbek (Lotin)" },
+  { value: 'uz-Cyrl-UZ', label: 'Ўзбекча (Кирилл)' },
   { value: 'ru-RU', label: 'Русский' },
   { value: 'en-US', label: 'English' },
 ];
@@ -30,7 +31,7 @@ export function listen({ lang, onResult, onEnd, onError }) {
 
   try {
     rec = new Recognition();
-    rec.lang = lang || 'uz-UZ';
+    rec.lang = !lang || lang === 'uz-Cyrl-UZ' ? 'uz-UZ' : lang;
     rec.interimResults = true;
     rec.continuous = true;
     rec.maxAlternatives = 1;

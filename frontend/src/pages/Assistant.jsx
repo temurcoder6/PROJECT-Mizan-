@@ -432,6 +432,7 @@ export default function Assistant({ go }) {
           balance: plan.status === 'ok' || plan.status === 'deficit' ? plan.cash : totalCards,
           dailyLimit: plan.status === 'ok' ? Math.round(plan.leftToday) : 0,
           todaySpent,
+          uiLang: settings.uiScript === 'cyrl' || settings.voiceLang === 'uz-Cyrl-UZ' ? 'uz-cyrl' : 'uz',
           monthIncome: ms.income,
           monthExpense: ms.expense,
           cards: (store.cards || []).map((c) => ({ label: c.label, network: c.network, balance: c.balance })),

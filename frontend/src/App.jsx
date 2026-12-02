@@ -6,6 +6,7 @@ import { AlertBell } from './components/Alerts';
 import { ReminderWatcher } from './components/Insights';
 import MizanOrb from './components/MizanOrb';
 import GestureControl from './components/GestureControl';
+import ScriptSync from './components/ScriptSync';
 import { LITE } from './lib/perf';
 import { DEMO, StoreProvider, useStore } from './store';
 
@@ -454,6 +455,7 @@ function Shell() {
 export default function App() {
   return (
     <StoreProvider>
+      <ScriptSync />
       <Shell />
     </StoreProvider>
   );

@@ -85,7 +85,13 @@ export default function Settings({ go }) {
               ))}
             </select>
           </Field>
-          <Field label="Ovozli kiritish tili" hint={voiceInputSupported ? undefined : "Bu brauzerda ovozli kiritish yo'q. Chrome yoki Edge kerak."}>
+          <Field label="Ilova yozuvi (O'zbek alifbosi)">
+            <select className={inputCls} value={settings.uiScript || 'lat'} onChange={(e) => actions.setSetting('uiScript', e.target.value)}>
+              <option value="lat">O'zbekcha (Lotin)</option>
+              <option value="cyrl">Ўзбекча (Кирилл)</option>
+            </select>
+          </Field>
+          <Field label="Ovozli kiritish va AI tili (4 til)" hint={voiceInputSupported ? undefined : "Bu brauzerda ovozli kiritish yo'q. Chrome yoki Edge kerak."}>
             <select className={inputCls} value={settings.voiceLang} onChange={(e) => actions.setSetting('voiceLang', e.target.value)}>
               {VOICE_LANGS.map((l) => (
                 <option key={l.value} value={l.value}>
@@ -121,12 +127,20 @@ export default function Settings({ go }) {
             <div className="flex items-center justify-between gap-4">
               <div>
                 <p className="font-semibold text-plaster">Ekranda qo'l imo-ishorasi (Swipe & Zoom)</p>
-                <p className="text-xs text-plaster/55">Kamerasiz! Ekrandagi harakat orqali boshqarish. Istalgan payt o'chirish mumkin.</p>
+                <p className="text-xs text-plaster/55">Ekranda surish, 2-barmoq bosish va chimdish orqali boshqarish.</p>
               </div>
               <Toggle label="Ekranda qo'l imo-ishorasi" checked={settings.swipeNav !== false} onChange={(v) => actions.setSetting('swipeNav', v)} />
             </div>
 
-            {settings.swipeNav !== false && (
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p className="font-semibold text-plaster">Ko'rinmas kamera qo'l boshqaruvi</p>
+                <p className="text-xs text-plaster/55">Kamera oynasi ekranda ko'rinmaydi! Qo'l silkitish va ochish/musht qilish orqali ishlaydi.</p>
+              </div>
+              <Toggle label="Ko'rinmas kamera qo'l boshqaruvi" checked={Boolean(settings.cameraGestures)} onChange={(v) => actions.setSetting('cameraGestures', v)} />
+            </div>
+
+            {(settings.swipeNav !== false || settings.cameraGestures) && (
               <div className="rounded-xl border border-turq/25 bg-[#071633]/90 p-3 text-xs text-plaster/80 space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-bold text-turq-soft">Imo-ishora qo'llanmasi</span>
@@ -155,10 +169,10 @@ export default function Settings({ go }) {
                   </div>
                 </div>
                 <ul className="grid gap-1.5 sm:grid-cols-2 text-[11px] text-plaster/70">
-                  <li>• <strong className="text-plaster">← / → Surish:</strong> Bo'limlar orasida o'tish</li>
-                  <li>• <strong className="text-plaster">Pastdan yuqoriga ↑:</strong> Mizan AI'ni ochish</li>
+                  <li>• <strong className="text-plaster">← / → Surish (yoki qo'l silkitish):</strong> Bo'limlar orasida o'tish</li>
+                  <li>• <strong className="text-plaster">↑ Pastdan yuqoriga (yoki qo'l ko'tarish):</strong> Mizan AI'ni ochish</li>
                   <li>• <strong className="text-plaster">2 barmoq bosish:</strong> Tez yozish / Yozuvlar</li>
-                  <li>• <strong className="text-plaster">2 barmoq chimdish/ochish:</strong> Kichraytirish / Yaqinlashtirish</li>
+                  <li>• <strong className="text-plaster">Chimdish / Musht ochish-yopish:</strong> Kichraytirish / Yaqinlashtirish</li>
                 </ul>
               </div>
             )}
