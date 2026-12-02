@@ -117,12 +117,51 @@ export default function Settings({ go }) {
             </div>
             <Toggle label="Mikrofon roziligi" checked={settings.voiceConsent} onChange={(v) => actions.setSetting('voiceConsent', v)} />
           </div>
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <p className="font-semibold text-plaster">Ekranda qo'l imo-ishorasi (Swipe)</p>
-              <p className="text-xs text-plaster/55">Kamerasiz! Ekranda barmoq yoki kursor bilan chapga/o'ngga surib bo'limlarni almashtiradi. Istalgan payt o'chirish mumkin.</p>
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p className="font-semibold text-plaster">Ekranda qo'l imo-ishorasi (Swipe & Zoom)</p>
+                <p className="text-xs text-plaster/55">Kamerasiz! Ekrandagi harakat orqali boshqarish. Istalgan payt o'chirish mumkin.</p>
+              </div>
+              <Toggle label="Ekranda qo'l imo-ishorasi" checked={settings.swipeNav !== false} onChange={(v) => actions.setSetting('swipeNav', v)} />
             </div>
-            <Toggle label="Ekranda qo'l imo-ishorasi" checked={settings.swipeNav !== false} onChange={(v) => actions.setSetting('swipeNav', v)} />
+
+            {settings.swipeNav !== false && (
+              <div className="rounded-xl border border-turq/25 bg-[#071633]/90 p-3 text-xs text-plaster/80 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-turq-soft">Imo-ishora qo'llanmasi</span>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => window.dispatchEvent(new CustomEvent('mizan:zoom', { detail: { scale: 0.9 } }))}
+                      className="rounded-md border border-plaster/15 px-2 py-0.5 text-[11px] font-semibold hover:border-ochre/45"
+                    >
+                      90%
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => window.dispatchEvent(new CustomEvent('mizan:zoom', { detail: { scale: 1 } }))}
+                      className="rounded-md border border-turq/35 bg-turq/10 px-2 py-0.5 text-[11px] font-semibold text-turq-soft"
+                    >
+                      100%
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => window.dispatchEvent(new CustomEvent('mizan:zoom', { detail: { scale: 1.15 } }))}
+                      className="rounded-md border border-plaster/15 px-2 py-0.5 text-[11px] font-semibold hover:border-ochre/45"
+                    >
+                      115%
+                    </button>
+                  </div>
+                </div>
+                <ul className="grid gap-1.5 sm:grid-cols-2 text-[11px] text-plaster/70">
+                  <li>• <strong className="text-plaster">← / → Surish:</strong> Bo'limlar orasida o'tish</li>
+                  <li>• <strong className="text-plaster">Pastdan yuqoriga ↑:</strong> Mizan AI'ni ochish</li>
+                  <li>• <strong className="text-plaster">2 barmoq bosish:</strong> Tez yozish / Yozuvlar</li>
+                  <li>• <strong className="text-plaster">2 barmoq chimdish/ochish:</strong> Kichraytirish / Yaqinlashtirish</li>
+                </ul>
+              </div>
+            )}
           </div>
           <div className="flex items-center justify-between gap-4">
             <div>
