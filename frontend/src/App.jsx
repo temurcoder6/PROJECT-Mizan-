@@ -5,6 +5,7 @@ import { GirihField, StarMark } from './components/Girih';
 import { AlertBell } from './components/Alerts';
 import { ReminderWatcher } from './components/Insights';
 import MizanOrb from './components/MizanOrb';
+import GestureControl from './components/GestureControl';
 import { LITE } from './lib/perf';
 import { DEMO, StoreProvider, useStore } from './store';
 
@@ -445,6 +446,7 @@ function Shell() {
           })}
         </div>
       </nav>
+      {!DEMO && <GestureControl route={tab.id} tabs={visibleTabs} go={go} />}
     </div>
   );
 }

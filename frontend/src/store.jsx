@@ -38,6 +38,8 @@ export const DEFAULT_SETTINGS = {
   voiceConsent: false,
   voiceLang: 'uz-UZ',
   autoSpeak: true,
+  handGestures: false,
+  swipeNav: true,
   voiceAlerts: false,
 };
 
