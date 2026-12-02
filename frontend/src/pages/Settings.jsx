@@ -126,13 +126,21 @@ export default function Settings({ go }) {
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="font-semibold text-plaster">Ekranda qo'l imo-ishorasi (Swipe & Zoom)</p>
-                <p className="text-xs text-plaster/55">Kamerasiz! Ekranda surish, 2-barmoq bosish va chimdish orqali boshqarish.</p>
+                <p className="font-semibold text-plaster">Qo'l bilan boshqarish (Havoda ishora)</p>
+                <p className="text-xs text-plaster/55">Faqat qo'l va barmoqlarni taniydi — yuz yoki bosh harakati ta'sir qilmaydi, hech qanday video ko'rinmaydi.</p>
               </div>
-              <Toggle label="Ekranda qo'l imo-ishorasi" checked={settings.swipeNav !== false} onChange={(v) => actions.setSetting('swipeNav', v)} />
+              <Toggle label="Qo'l bilan boshqarish" checked={Boolean(settings.cameraGestures)} onChange={(v) => actions.setSetting('cameraGestures', v)} />
             </div>
 
-            {settings.swipeNav !== false && (
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p className="font-semibold text-plaster">Ekranda surish (Swipe & Zoom)</p>
+                <p className="text-xs text-plaster/55">Ekranda surish, 2-barmoq bosish va chimdish orqali boshqarish.</p>
+              </div>
+              <Toggle label="Ekranda surish" checked={settings.swipeNav !== false} onChange={(v) => actions.setSetting('swipeNav', v)} />
+            </div>
+
+            {(settings.swipeNav !== false || settings.cameraGestures) && (
               <div className="rounded-xl border border-turq/25 bg-[#071633]/90 p-3 text-xs text-plaster/80 space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-bold text-turq-soft">Imo-ishora qo'llanmasi</span>
@@ -161,10 +169,10 @@ export default function Settings({ go }) {
                   </div>
                 </div>
                 <ul className="grid gap-1.5 sm:grid-cols-2 text-[11px] text-plaster/70">
-                  <li>• <strong className="text-plaster">← / → Surish:</strong> Bo'limlar orasida o'tish</li>
-                  <li>• <strong className="text-plaster">↑ Pastdan yuqoriga:</strong> Mizan AI'ni ochish</li>
-                  <li>• <strong className="text-plaster">2 barmoq bosish:</strong> Tez yozish / Yozuvlar</li>
-                  <li>• <strong className="text-plaster">Kaftni / barmoqlarni qisib-ochish:</strong> Uzoqlashtirish / Yaqinlashtirish</li>
+                  <li>• <strong className="text-plaster">✋ Ochiq kaft / ✊ Musht:</strong> Yaqinlashtirish / Uzoqlashtirish</li>
+                  <li>• <strong className="text-plaster">← / → Qo'l silkitish (yoki surish):</strong> Bo'limlar orasida o'tish</li>
+                  <li>• <strong className="text-plaster">☝️ 1 barmoq (yoki ↑ surish):</strong> Mizan AI'ni ochish</li>
+                  <li>• <strong className="text-plaster">✌️ 2 barmoq (yoki 2x bosish):</strong> Tez yozish / Yozuvlar</li>
                 </ul>
               </div>
             )}

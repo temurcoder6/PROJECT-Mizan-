@@ -91,6 +91,8 @@ const MIME_TYPES = {
   '.mp4': 'video/mp4',
   '.webm': 'video/webm',
   '.wav': 'audio/wav',
+  '.wasm': 'application/wasm',
+  '.task': 'application/octet-stream',
   '.webmanifest': 'application/manifest+json',
   '.json': 'application/json',
   '.ico': 'image/x-icon',

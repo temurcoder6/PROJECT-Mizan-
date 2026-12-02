@@ -2,15 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { Hand, ZoomIn, ZoomOut } from 'lucide-react';
 import { useStore } from '../store';
 
-// Kamerasiz, faqat ekrandagi imo-ishoralar (Swipe, Tez ochish va Chimdib Zoom):
-// 1. Chapga/o'ngga surish -> bo'limlarni almashtirish
-// 2. Pastki chetdan yuqoriga surish -> Mizan AI'ni ochish
-// 3. Ikki barmoq bilan bosish -> Yozuvlar / Tez yozishga o'tish
-// 4. Ikki barmoq bilan chimdish/ochish -> Kichraytirish / Yaqinlashtirish (Zoom)
+// Ekrandagi surish (Swipe & Pinch) + Haqiqiy Qo'l AI (MediaPipe HandLandmarker):
+// Yuz/bosh harakati UMUMAN ta'sir qilmaydi — faqat qo'l va barmoqlar taniladi, kamera esa yashirin!
 export default function GestureControl({ route, tabs, go }) {
   const { settings } = useStore();
   const swipeOn = settings.swipeNav !== false;
+  const camOn = Boolean(settings.cameraGestures);
 
+  const videoRef = useRef(null);
   const [badge, setBadge] = useState('');
   const [badgeKind, setBadgeKind] = useState('hand');
   const [trail, setTrail] = useState([]);
@@ -31,7 +30,7 @@ export default function GestureControl({ route, tabs, go }) {
     setBadge(text);
     setBadgeKind(kind);
     clearTimeout(badgeTimerRef.current);
-    badgeTimerRef.current = window.setTimeout(() => setBadge(''), 1400);
+    badgeTimerRef.current = window.setTimeout(() => setBadge(''), 1500);
   };
 
   const applyZoom = (nextScale) => {
@@ -56,9 +55,10 @@ export default function GestureControl({ route, tabs, go }) {
     }
   };
 
+  // 1. Ekrandagi barmoq/kursor imo-ishoralari (Swipe & Pinch Zoom)
   useEffect(() => {
     if (!swipeOn) {
-      document.documentElement.style.fontSize = '';
+      if (!camOn) document.documentElement.style.fontSize = '';
       setTrail([]);
       return undefined;
     }
@@ -189,12 +189,169 @@ export default function GestureControl({ route, tabs, go }) {
       window.removeEventListener('mouseup', onMouseUp);
       window.removeEventListener('mizan:zoom', onCustomZoom);
     };
-  }, [swipeOn]);
+  }, [swipeOn, camOn]);
+
+  // 2. Haqiqiy Qo'l Imo-ishora AI (MediaPipe HandLandmarker — faqat qo'lni taniydi, yuz/boshni E'TIBORSIZ qoldiradi)
+  useEffect(() => {
+    if (!camOn) return undefined;
+    if (!navigator.mediaDevices?.getUserMedia) {
+      showBadge("Kamera qo'llab-quvvatlanmaydi", 'hand');
+      return undefined;
+    }
+
+    let cancelled = false;
+    let stream = null;
+    let landmarker = null;
+    let timer = 0;
+
+    // Qo'l holati va harakat tarixi
+    const wristHistory = [];
+    let lastActionAt = 0;
+    let poseStreak = { name: '', since: 0 };
+
+    const countExtended = (lm) => {
+      const wrist = lm[0];
+      const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+      const idx = d(lm[8], wrist) > d(lm[6], wrist) * 1.12;
+      const mid = d(lm[12], wrist) > d(lm[10], wrist) * 1.12;
+      const ring = d(lm[16], wrist) > d(lm[14], wrist) * 1.12;
+      const pinky = d(lm[20], wrist) > d(lm[18], wrist) * 1.12;
+      return { idx, mid, ring, pinky, total: [idx, mid, ring, pinky].filter(Boolean).length };
+    };
+
+    const start = async () => {
+      showBadge("Qo'l tanish tizimi yuklanmoqda...", 'hand');
+      try {
+        const [{ FilesetResolver, HandLandmarker }, s] = await Promise.all([
+          import('@mediapipe/tasks-vision'),
+          navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 320 }, height: { ideal: 240 } }, audio: false }),
+        ]);
+
+        if (cancelled) {
+          s.getTracks().forEach((t) => t.stop());
+          return;
+        }
+        stream = s;
+        if (videoRef.current) {
+          videoRef.current.srcObject = s;
+          await videoRef.current.play().catch(() => {});
+        }
+
+        const vision = await FilesetResolver.forVisionTasks('/mediapipe/wasm');
+        landmarker = await HandLandmarker.createFromOptions(vision, {
+          baseOptions: {
+            modelAssetPath: '/mediapipe/hand_landmarker.task',
+            delegate: 'GPU',
+          },
+          runningMode: 'VIDEO',
+          numHands: 1,
+          minHandDetectionConfidence: 0.65,
+          minHandPresenceConfidence: 0.65,
+          minTrackingConfidence: 0.6,
+        });
+
+        if (cancelled) {
+          landmarker.close();
+          return;
+        }
+        showBadge("Qo'l imo-ishorasi tayyor ✋", 'hand');
+
+        timer = window.setInterval(() => {
+          const vid = videoRef.current;
+          if (!vid || vid.readyState < 2 || !landmarker) return;
+
+          const now = performance.now();
+          let res;
+          try {
+            res = landmarker.detectForVideo(vid, now);
+          } catch {
+            return;
+          }
+
+          const hand = res?.landmarks?.[0];
+          if (!hand) {
+            wristHistory.length = 0;
+            poseStreak = { name: '', since: 0 };
+            return;
+          }
+
+          // 1) Chapga / O'ngga qo'l silkitish (faqat qo'l kafti koordinatasi)
+          const wx = hand[9].x;
+          wristHistory.push({ x: wx, t: now });
+          while (wristHistory.length && now - wristHistory[0].t > 450) wristHistory.shift();
+
+          if (wristHistory.length >= 4 && now - lastActionAt > 1000) {
+            const dx = wristHistory[wristHistory.length - 1].x - wristHistory[0].x;
+            if (Math.abs(dx) > 0.22) {
+              lastActionAt = now;
+              wristHistory.length = 0;
+              poseStreak = { name: '', since: 0 };
+              stepTab(dx > 0 ? -1 : 1);
+              return;
+            }
+          }
+
+          // 2) Aniq qo'l ishoralari (Musht / Ochiq kaft / 1-barmoq / 2-barmoq)
+          const f = countExtended(hand);
+          let pose = '';
+          if (f.total === 0) pose = 'fist'; // Musht (qisilgan) -> Uzoqlashtirish
+          else if (f.total === 4) pose = 'open'; // Ochiq kaft -> Yaqinlashtirish
+          else if (f.idx && !f.mid && !f.ring && !f.pinky) pose = 'one'; // 1 barmoq -> Mizan AI
+          else if (f.idx && f.mid && !f.ring && !f.pinky) pose = 'two'; // 2 barmoq -> Tez yozish
+
+          if (!pose) {
+            poseStreak = { name: '', since: 0 };
+            return;
+          }
+
+          if (poseStreak.name !== pose) {
+            poseStreak = { name: pose, since: now };
+            return;
+          }
+
+          // Tasodifiy emas, haqiqiy ~420ms ushlab turilgan qo'l ishorasi
+          if (now - poseStreak.since >= 420 && now - lastActionAt > 1100) {
+            lastActionAt = now;
+            poseStreak = { name: '', since: 0 };
+            if (pose === 'open') applyZoom(scaleRef.current + 0.1);
+            else if (pose === 'fist') applyZoom(scaleRef.current - 0.1);
+            else if (pose === 'one') {
+              goRef.current('yordamchi');
+              showBadge('Mizan AI ochildi ☝️', 'hand');
+            } else if (pose === 'two') {
+              goRef.current('yozuvlar');
+              showBadge('Tez yozish ochildi ✌️', 'hand');
+            }
+          }
+        }, 85);
+      } catch {
+        if (!cancelled) showBadge("Qo'l tanishni ishga tushirib bo'lmadi", 'hand');
+      }
+    };
+
+    start();
+
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+      if (landmarker) try { landmarker.close(); } catch {}
+      if (stream) stream.getTracks().forEach((t) => t.stop());
+    };
+  }, [camOn]);
 
   const Icon = badgeKind === 'zoomIn' ? ZoomIn : badgeKind === 'zoomOut' ? ZoomOut : Hand;
 
   return (
     <>
+      {camOn && (
+        <video
+          ref={videoRef}
+          muted
+          playsInline
+          aria-hidden="true"
+          className="pointer-events-none fixed -left-[9999px] top-0 h-px w-px opacity-0"
+        />
+      )}
       {trail.length > 1 && (
         <svg className="pointer-events-none fixed inset-0 z-50 h-full w-full" aria-hidden="true">
           <polyline
