@@ -158,8 +158,8 @@ export default function Phone3D({ route, className = '', iframeRef, runKey = 0, 
         ref={wrap}
         onMouseEnter={enter}
         onMouseLeave={leave}
-        className="relative"
-        style={{ perspective: '1500px', contain: 'layout' }}
+        className="relative max-w-full"
+        style={{ perspective: '1500px', WebkitPerspective: '1500px' }}
       >
         {/* bitta yumshoq kontakt soyasi: blur filtri emas, radial gradient */}
         <div
@@ -176,12 +176,12 @@ export default function Phone3D({ route, className = '', iframeRef, runKey = 0, 
           ref={rotor}
           style={{
             transformStyle: 'preserve-3d',
+            WebkitTransformStyle: 'preserve-3d',
             transform: rotation(start),
             willChange: motion ? 'transform' : undefined,
-            backfaceVisibility: 'hidden',
           }}
         >
-          <div ref={floatEl} className={motion && inView ? 'animate-float lite-static' : ''} style={{ transformStyle: 'preserve-3d', backfaceVisibility: 'hidden' }}>
+          <div ref={floatEl} className={motion && inView ? 'animate-float lite-static' : ''} style={{ transformStyle: 'preserve-3d', WebkitTransformStyle: 'preserve-3d' }}>
             {EDGES.map(([tz, bg], i) => (
               <span
                 key={i}

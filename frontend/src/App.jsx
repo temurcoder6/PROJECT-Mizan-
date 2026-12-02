@@ -198,9 +198,10 @@ function Shell() {
     );
   }
   if (!route || route.startsWith('/')) {
+    const openApp = () => go(auth.status === 'in' || route === '/kirish' ? 'bosh' : '/kirish');
     return (
       <Suspense fallback={pageFallback}>
-        <Site page={route || '/'} onOpen={() => go('bosh')} />
+        <Site page={route || '/'} onOpen={openApp} />
         {!DEMO && <MizanOrb go={go} currentRoute={route || '/'} />}
       </Suspense>
     );
