@@ -245,7 +245,12 @@ export default function QuickEntry() {
             <button
               key={p.title}
               type="button"
-              onClick={() => save({ category: p.category, name: p.title, sum: p.amount })}
+              onClick={() => {
+                const now = Date.now();
+                if (now - (window.__mizanPresetAt || 0) < 700) return;
+                window.__mizanPresetAt = now;
+                save({ category: p.category, name: p.title, sum: p.amount });
+              }}
               className="rounded-xl border border-turq/25 bg-turq/10 px-2.5 py-1 text-xs font-medium text-plaster/90 transition hover:border-turq/60 hover:bg-turq/20"
             >
               + {p.title} · {money(p.amount)}

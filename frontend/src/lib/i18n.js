@@ -495,6 +495,18 @@ const ENTRIES = [
   ['E\'lonni saqlash va chiqarish', 'Сохранить и опубликовать', 'Save & publish banner'],
   ['Sayt bo‘ylab ko‘rsat', 'Показать по всему сайту', 'Show site-wide'],
   ['Ma\'lumot yo\'q', 'Нет данных', 'No data'],
+  ['Daromad qo\'shish', 'Добавить доход', 'Add income'],
+  ['Mizan Pro olish', 'Получить Mizan Pro', 'Get Mizan Pro'],
+  ['Bugun qancha sarflash rejam bor?', 'Какой у меня план на сегодня?', "What's my spending plan today?"],
+  ['Ma\'lumot kiritish (1 daqiqa)', 'Ввести данные (1 минута)', 'Enter details (1 minute)'],
+  ['+ Nom yozish (ixtiyoriy)', '+ Название (необязательно)', '+ Add title (optional)'],
+  ['Bank SMS joylash', 'Вставить SMS банка', 'Paste bank SMS'],
+  ['Oxirgi yozuvlar', 'Последние записи', 'Recent entries'],
+  ['Maqsad', 'Цель', 'Goal'],
+  ['Oddiy xarajat daftaridan — shaxsiy moliyaviy imperiyaga.', 'От простой тетради трат — к личной финансовой системе.', 'From a simple expense notebook — to a personal finance system.'],
+  ['Uch qadamda kunlik reja.', 'Дневной план за три шага.', 'Daily plan in three steps.'],
+  ['Hisob va kirish', 'Аккаунт и вход', 'Account & sign-in'],
+  ['Bugun qancha sarflasam bo\'ladi? Pul rejasi oddiy tilda.', 'Сколько можно потратить сегодня? План простым языком.', 'How much can I spend today? Money planning in plain words.'],
 ];
 
 const MAPS = { ru: new Map(), en: new Map() };

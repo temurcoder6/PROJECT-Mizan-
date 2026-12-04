@@ -133,7 +133,7 @@ function Nav({ page, onOpen }) {
             }`}
           >
             {signedIn && <span className="size-2 shrink-0 rounded-full bg-turq" />}
-            <span className="max-w-[130px] truncate whitespace-nowrap">{signedIn ? auth.user.username : 'Kirish'}</span>
+            <span data-no-translate="1" className="max-w-[130px] truncate whitespace-nowrap">{signedIn ? auth.user.username : 'Kirish'}</span>
           </a>
           <button type="button" onClick={onOpen} className="whitespace-nowrap rounded-md bg-turq px-4 py-2 text-sm font-semibold text-cobalt-night transition hover:bg-[#32BDB6]">
             Ilovani ochish
