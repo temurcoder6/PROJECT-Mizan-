@@ -168,10 +168,8 @@ export default function Settings({ go }) {
                   </div>
                 </div>
                 <ul className="grid gap-1.5 sm:grid-cols-2 text-[11px] text-plaster/70">
-                  <li>• <strong className="text-plaster">✋ Ochiq kaft / ✊ Musht:</strong> Yaqinlashtirish / Uzoqlashtirish</li>
-                  <li>• <strong className="text-plaster">← / → Qo'l silkitish (yoki surish):</strong> Bo'limlar orasida o'tish</li>
-                  <li>• <strong className="text-plaster">☝️ 1 barmoq (yoki ↑ surish):</strong> Mizan AI'ni ochish</li>
-                  <li>• <strong className="text-plaster">✌️ 2 barmoq (yoki 2x bosish):</strong> Tez yozish / Yozuvlar</li>
+                  <li>• <strong className="text-plaster">← / → Ekranda surish:</strong> Bo'limlar orasida o'tish</li>
+                  <li>• <strong className="text-plaster">🤏 Chimdish (Pinch):</strong> Yaqinlashtirish / Uzoqlashtirish</li>
                 </ul>
               </div>
             )}
