@@ -7,13 +7,9 @@ import { useStore } from '../store';
 export default function GestureControl({ route, tabs, go }) {
   const { settings } = useStore();
   const swipeOn = settings.swipeNav !== false;
-  const camOn = Boolean(settings.cameraGestures);
 
-  const videoRef = useRef(null);
   const [badge, setBadge] = useState('');
   const [badgeKind, setBadgeKind] = useState('hand');
-  const [handActive, setHandActive] = useState(false);
-  const [camReady, setCamReady] = useState(false);
   const [trail, setTrail] = useState([]);
 
   const routeRef = useRef(route);
@@ -60,7 +56,7 @@ export default function GestureControl({ route, tabs, go }) {
   // 1. Ekrandagi barmoq/kursor imo-ishoralari (Swipe & Pinch Zoom)
   useEffect(() => {
     if (!swipeOn) {
-      if (!camOn) document.documentElement.style.fontSize = '';
+      document.documentElement.style.fontSize = '';
       setTrail([]);
       return undefined;
     }
@@ -191,194 +187,12 @@ export default function GestureControl({ route, tabs, go }) {
       window.removeEventListener('mouseup', onMouseUp);
       window.removeEventListener('mizan:zoom', onCustomZoom);
     };
-  }, [swipeOn, camOn]);
-
-  // 2. Haqiqiy Qo'l Imo-ishora AI (MediaPipe HandLandmarker — faqat qo'lni taniydi, yuz/boshni E'TIBORSIZ qoldiradi)
-  useEffect(() => {
-    if (!camOn) {
-      setCamReady(false);
-      setHandActive(false);
-      return undefined;
-    }
-    if (!navigator.mediaDevices?.getUserMedia) {
-      showBadge("Kamera qo'llab-quvvatlanmaydi", 'hand');
-      return undefined;
-    }
-
-    let cancelled = false;
-    let stream = null;
-    let landmarker = null;
-    let timer = 0;
-
-    const wristHistory = [];
-    let lastActionAt = 0;
-    let lastVideoTime = -1;
-    let poseStreak = { name: '', since: 0 };
-
-    // MCP (5,9,13,17) ga nisbatan uchi (8,12,16,20) qanchalik ochilganini aniq tekshirish
-    const countExtended = (lm) => {
-      const wrist = lm[0];
-      const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-      const palm = Math.max(0.04, d(lm[9], wrist));
-      const idx = d(lm[8], wrist) > Math.max(d(lm[6], wrist), palm * 1.15);
-      const mid = d(lm[12], wrist) > Math.max(d(lm[10], wrist), palm * 1.15);
-      const ring = d(lm[16], wrist) > Math.max(d(lm[14], wrist), palm * 1.1);
-      const pinky = d(lm[20], wrist) > Math.max(d(lm[18], wrist), palm * 1.05);
-      const folded = [
-        d(lm[8], wrist) < palm * 1.08,
-        d(lm[12], wrist) < palm * 1.08,
-        d(lm[16], wrist) < palm * 1.05,
-        d(lm[20], wrist) < palm * 1.05,
-      ].filter(Boolean).length;
-      return { idx, mid, ring, pinky, total: [idx, mid, ring, pinky].filter(Boolean).length, folded };
-    };
-
-    const start = async () => {
-      showBadge("Qo'l tanish tizimi yuklanmoqda...", 'hand');
-      try {
-        const [{ FilesetResolver, HandLandmarker }, s] = await Promise.all([
-          import('@mediapipe/tasks-vision'),
-          navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 320 }, height: { ideal: 240 } }, audio: false }),
-        ]);
-
-        if (cancelled) {
-          s.getTracks().forEach((t) => t.stop());
-          return;
-        }
-        stream = s;
-        if (videoRef.current) {
-          videoRef.current.srcObject = s;
-          await videoRef.current.play().catch(() => {});
-        }
-
-        const vision = await FilesetResolver.forVisionTasks('/mediapipe/wasm');
-        const opts = {
-          baseOptions: { modelAssetPath: '/mediapipe/hand_landmarker.task', delegate: 'GPU' },
-          runningMode: 'VIDEO',
-          numHands: 1,
-          minHandDetectionConfidence: 0.5,
-          minHandPresenceConfidence: 0.5,
-          minTrackingConfidence: 0.5,
-        };
-        try {
-          landmarker = await HandLandmarker.createFromOptions(vision, opts);
-        } catch {
-          opts.baseOptions.delegate = 'CPU';
-          landmarker = await HandLandmarker.createFromOptions(vision, opts);
-        }
-
-        if (cancelled) {
-          landmarker.close();
-          return;
-        }
-        setCamReady(true);
-        showBadge("Qo'l imo-ishorasi tayyor ✋", 'hand');
-
-        timer = window.setInterval(() => {
-          const vid = videoRef.current;
-          if (!vid || vid.readyState < 2 || !landmarker || vid.currentTime === lastVideoTime) return;
-          lastVideoTime = vid.currentTime;
-
-          const now = performance.now();
-          let res;
-          try {
-            res = landmarker.detectForVideo(vid, now);
-          } catch {
-            return;
-          }
-
-          const hand = res?.landmarks?.[0];
-          if (!hand) {
-            setHandActive(false);
-            wristHistory.length = 0;
-            poseStreak = { name: '', since: 0 };
-            return;
-          }
-          setHandActive(true);
-
-          // 1) Chapga / O'ngga qo'l silkitish (faqat qo'l kafti koordinatasi)
-          const wx = hand[9].x;
-          wristHistory.push({ x: wx, t: now });
-          while (wristHistory.length && now - wristHistory[0].t > 550) wristHistory.shift();
-
-          if (wristHistory.length >= 3 && now - lastActionAt > 900) {
-            const dx = wristHistory[wristHistory.length - 1].x - wristHistory[0].x;
-            if (Math.abs(dx) > 0.13) {
-              lastActionAt = now;
-              wristHistory.length = 0;
-              poseStreak = { name: '', since: 0 };
-              stepTab(dx > 0 ? -1 : 1);
-              return;
-            }
-          }
-
-          // 2) Aniq qo'l ishoralari (Musht / Ochiq kaft / 1-barmoq / 2-barmoq)
-          const f = countExtended(hand);
-          let pose = '';
-          if (f.folded >= 3) pose = 'fist'; // Musht (qisilgan) -> Uzoqlashtirish
-          else if (f.total === 4) pose = 'open'; // Ochiq kaft -> Yaqinlashtirish
-          else if (f.idx && !f.mid && !f.ring && !f.pinky) pose = 'one'; // 1 barmoq -> Mizan AI
-          else if (f.idx && f.mid && !f.ring && !f.pinky) pose = 'two'; // 2 barmoq -> Tez yozish
-
-          if (!pose) {
-            poseStreak = { name: '', since: 0 };
-            return;
-          }
-
-          if (poseStreak.name !== pose) {
-            poseStreak = { name: pose, since: now };
-            return;
-          }
-
-          if (now - poseStreak.since >= 280 && now - lastActionAt > 950) {
-            lastActionAt = now;
-            poseStreak = { name: '', since: 0 };
-            if (pose === 'open') applyZoom(scaleRef.current + 0.1);
-            else if (pose === 'fist') applyZoom(scaleRef.current - 0.1);
-            else if (pose === 'one') {
-              goRef.current('yordamchi');
-              showBadge('Mizan AI ochildi ☝️', 'hand');
-            } else if (pose === 'two') {
-              goRef.current('yozuvlar');
-              showBadge('Tez yozish ochildi ✌️', 'hand');
-            }
-          }
-        }, 70);
-      } catch {
-        if (!cancelled) showBadge("Kameraga ruxsat bering", 'hand');
-      }
-    };
-
-    start();
-
-    return () => {
-      cancelled = true;
-      clearInterval(timer);
-      if (landmarker) try { landmarker.close(); } catch {}
-      if (stream) stream.getTracks().forEach((t) => t.stop());
-    };
-  }, [camOn]);
+  }, [swipeOn]);
 
   const Icon = badgeKind === 'zoomIn' ? ZoomIn : badgeKind === 'zoomOut' ? ZoomOut : Hand;
 
   return (
     <>
-      {camOn && (
-        <video
-          ref={videoRef}
-          autoPlay
-          muted
-          playsInline
-          aria-hidden="true"
-          className="pointer-events-none fixed right-0 bottom-0 -z-50 h-48 w-64 opacity-[0.001]"
-        />
-      )}
-      {camOn && camReady && !badge && (
-        <div className="pointer-events-none fixed top-16 right-3 z-40 flex items-center gap-1.5 rounded-full border border-turq/30 bg-[#071633]/85 px-2.5 py-1 text-[10px] font-semibold text-plaster/80 shadow">
-          <span className={`size-2 rounded-full ${handActive ? 'bg-emerald-400 animate-pulse' : 'bg-plaster/35'}`} />
-          <span>{handActive ? "Qo'l aniqlandi ✋" : "Qo'lni ko'rsating"}</span>
-        </div>
-      )}
       {trail.length > 1 && (
         <svg className="pointer-events-none fixed inset-0 z-50 h-full w-full" aria-hidden="true">
           <polyline
