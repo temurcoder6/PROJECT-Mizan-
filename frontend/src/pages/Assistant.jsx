@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Camera, Check, Compass, Crown, FileText, ImagePlus, Loader2, MessageSquareWarning, Mic, MicOff, Plus, Send, ShieldAlert, ShieldCheck, Sparkles, Square, Trash2, Volume2, Wrench, X } from 'lucide-react';
+import { BarChart3, Camera, Check, Compass, Crown, FileText, ImagePlus, Loader2, MessageSquareWarning, Mic, MicOff, Plus, Receipt, Send, ShieldAlert, ShieldCheck, Sparkles, Square, Trash2, Volume2, Wrench, X } from 'lucide-react';
 import { Badge, Button, Card, Modal, MoneyInput, inputCls } from '../components/ui';
 import { ASK_EVENT, takeAsk } from '../lib/askQueue';
 import ComplaintModal from '../components/ComplaintModal';
@@ -355,11 +355,59 @@ export default function Assistant({ go }) {
   const [notice, setNotice] = useState('');
   const [image, setImage] = useState(null);
   const [plusOpen, setPlusOpen] = useState(false);
+  const [camOpen, setCamOpen] = useState(false);
   const stopRef = useRef(null);
   const bottomRef = useRef(null);
   const textRef = useRef(null);
   const imgRef = useRef(null);
   const camRef = useRef(null);
+  const camVideoRef = useRef(null);
+  const camStreamRef = useRef(null);
+
+  const closeCamera = () => {
+    if (camStreamRef.current) {
+      camStreamRef.current.getTracks().forEach((t) => t.stop());
+      camStreamRef.current = null;
+    }
+    setCamOpen(false);
+  };
+
+  const openCamera = async () => {
+    setPlusOpen(false);
+    if (!navigator.mediaDevices?.getUserMedia) {
+      camRef.current?.click();
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' } },
+        audio: false,
+      });
+      camStreamRef.current = stream;
+      setCamOpen(true);
+      requestAnimationFrame(() => {
+        if (camVideoRef.current) {
+          camVideoRef.current.srcObject = stream;
+          camVideoRef.current.play().catch(() => {});
+        }
+      });
+    } catch {
+      camRef.current?.click();
+    }
+  };
+
+  const capturePhoto = () => {
+    const v = camVideoRef.current;
+    if (!v || !v.videoWidth) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = v.videoWidth;
+    canvas.height = v.videoHeight;
+    canvas.getContext('2d').drawImage(v, 0, 0);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+    const m = dataUrl.match(/^data:([^;]+);base64,(.+)$/);
+    if (m) setImage({ mimeType: m[1], base64: m[2], dataUrl });
+    closeCamera();
+  };
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: settings.animations ? 'smooth' : 'auto', block: 'end' });
@@ -754,10 +802,7 @@ export default function Assistant({ go }) {
             <div className="absolute bottom-16 left-3 z-30 w-64 rounded-2xl border border-plaster/15 bg-[#0A1F45] p-1.5 shadow-2xl">
               <button
                 type="button"
-                onClick={() => {
-                  setPlusOpen(false);
-                  camRef.current?.click();
-                }}
+                onClick={openCamera}
                 className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-plaster transition hover:bg-plaster/10"
               >
                 <Camera className="size-4 shrink-0 text-turq-soft" />
@@ -810,6 +855,29 @@ export default function Assistant({ go }) {
                 <ShieldCheck className="size-4 shrink-0 text-emerald-300" />
                 <span>Firibgarlikka tekshirish</span>
               </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPlusOpen(false);
+                  setText((prev) => prev || "Bugun so'm xarajat qildim: ");
+                  textRef.current?.focus();
+                }}
+                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-plaster transition hover:bg-plaster/10"
+              >
+                <Receipt className="size-4 shrink-0 text-violet-300" />
+                <span>Tez xarajat / daromad</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPlusOpen(false);
+                  send("Bu oyda pulim qayerga ko'p ketdi va qayerda tejasam bo'ladi?");
+                }}
+                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-plaster transition hover:bg-plaster/10"
+              >
+                <BarChart3 className="size-4 shrink-0 text-cyan-300" />
+                <span>Oylik hisobot va maslahat</span>
+              </button>
             </div>
           )}
           <button
@@ -858,6 +926,17 @@ export default function Assistant({ go }) {
 
       <ProModal open={showPro} onClose={() => setShowPro(false)} />
       <ComplaintModal open={complaint.open} initialReason={complaint.reason} onClose={() => setComplaint({ open: false, reason: '' })} />
+      <Modal open={camOpen} onClose={closeCamera} title="Kameradan rasm tushirish">
+        <div className="space-y-3">
+          <video ref={camVideoRef} autoPlay playsInline muted className="w-full max-h-[60vh] rounded-2xl bg-black object-cover" />
+          <div className="flex justify-end gap-2">
+            <Button variant="subtle" onClick={closeCamera}>Bekor qilish</Button>
+            <Button onClick={capturePhoto}>
+              <Camera className="size-4" /> Rasmga olish
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }
