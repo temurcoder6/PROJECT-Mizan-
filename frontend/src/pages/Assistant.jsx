@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Compass, Crown, ImagePlus, Loader2, MessageSquareWarning, Mic, MicOff, Send, ShieldAlert, ShieldCheck, Sparkles, Square, Trash2, Volume2, X } from 'lucide-react';
+import { Camera, Check, Compass, Crown, FileText, ImagePlus, Loader2, MessageSquareWarning, Mic, MicOff, Plus, Send, ShieldAlert, ShieldCheck, Sparkles, Square, Trash2, Volume2, Wrench, X } from 'lucide-react';
 import { Badge, Button, Card, Modal, MoneyInput, inputCls } from '../components/ui';
 import { ASK_EVENT, takeAsk } from '../lib/askQueue';
 import ComplaintModal from '../components/ComplaintModal';
@@ -354,10 +354,12 @@ export default function Assistant({ go }) {
   const [banned, setBanned] = useState(() => Number(localStorage.getItem('mizan_mod_ban_until') || 0) > Date.now());
   const [notice, setNotice] = useState('');
   const [image, setImage] = useState(null);
+  const [plusOpen, setPlusOpen] = useState(false);
   const stopRef = useRef(null);
   const bottomRef = useRef(null);
   const textRef = useRef(null);
   const imgRef = useRef(null);
+  const camRef = useRef(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: settings.animations ? 'smooth' : 'auto', block: 'end' });
@@ -696,9 +698,10 @@ export default function Assistant({ go }) {
         )}
 
         <form
-          className="flex items-end gap-2 border-t border-plaster/12 p-3"
+          className="relative flex items-end gap-2 border-t border-plaster/12 p-3"
           onSubmit={(e) => {
             e.preventDefault();
+            setPlusOpen(false);
             send();
           }}
         >
@@ -724,14 +727,99 @@ export default function Assistant({ go }) {
               reader.readAsDataURL(file);
             }}
           />
+          <input
+            ref={camRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = '';
+              if (!file) return;
+              if (file.size > 4 * 1024 * 1024) {
+                setNotice("Rasm hajmi 4 MB dan kichik bo'lishi kerak.");
+                return;
+              }
+              const reader = new FileReader();
+              reader.onload = () => {
+                const dataUrl = String(reader.result || '');
+                const m = dataUrl.match(/^data:([^;]+);base64,(.+)$/);
+                if (m) setImage({ mimeType: m[1], base64: m[2], dataUrl });
+              };
+              reader.readAsDataURL(file);
+            }}
+          />
+          {plusOpen && (
+            <div className="absolute bottom-16 left-3 z-30 w-64 rounded-2xl border border-plaster/15 bg-[#0A1F45] p-1.5 shadow-2xl">
+              <button
+                type="button"
+                onClick={() => {
+                  setPlusOpen(false);
+                  camRef.current?.click();
+                }}
+                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-plaster transition hover:bg-plaster/10"
+              >
+                <Camera className="size-4 shrink-0 text-turq-soft" />
+                <span>Kameradan rasm tushirish</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPlusOpen(false);
+                  imgRef.current?.click();
+                }}
+                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-plaster transition hover:bg-plaster/10"
+              >
+                <ImagePlus className="size-4 shrink-0 text-ochre" />
+                <span>Galereyadan rasm yuklash</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPlusOpen(false);
+                  setText((prev) => prev || 'Usta / ta\'mir yoki mahsulot narxini so\'mda hisoblab ber: ');
+                  textRef.current?.focus();
+                }}
+                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-plaster transition hover:bg-plaster/10"
+              >
+                <Wrench className="size-4 shrink-0 text-amber-300" />
+                <span>Usta / Ta'mir / Narx baholash</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPlusOpen(false);
+                  setText((prev) => prev || 'Chekdagi xarajatlarni ajratib ber');
+                  textRef.current?.focus();
+                }}
+                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-plaster transition hover:bg-plaster/10"
+              >
+                <FileText className="size-4 shrink-0 text-sky-300" />
+                <span>Chek va xarajat tahlili</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPlusOpen(false);
+                  setText((prev) => prev || 'Shu xabar yoki rasm firibgarlikmi? Tekshirib ber: ');
+                  textRef.current?.focus();
+                }}
+                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-plaster transition hover:bg-plaster/10"
+              >
+                <ShieldCheck className="size-4 shrink-0 text-emerald-300" />
+                <span>Firibgarlikka tekshirish</span>
+              </button>
+            </div>
+          )}
           <button
             type="button"
-            onClick={() => imgRef.current?.click()}
-            aria-label="Rasm yuborish"
-            title="Rasm yuborish"
-            className="flex size-11 shrink-0 items-center justify-center rounded-full border border-plaster/14 bg-[#071633] text-plaster/80 transition hover:border-ochre/45 hover:text-plaster"
+            onClick={() => setPlusOpen((v) => !v)}
+            aria-label="Qo'shimcha funksiyalar"
+            title="Qo'shimcha funksiyalar"
+            className={`flex size-11 shrink-0 items-center justify-center rounded-full border transition ${plusOpen ? 'border-turq bg-turq/20 text-turq-soft rotate-45' : 'border-plaster/14 bg-[#071633] text-plaster/80 hover:border-ochre/45 hover:text-plaster'}`}
           >
-            <ImagePlus className="size-5" />
+            <Plus className="size-5" />
           </button>
           {voiceInputSupported ? (
             <button

@@ -145,6 +145,12 @@ ${liveSearch ? `=== SAVOLGA OID JONLI QIDIRUV VA NARXLAR ===\n${liveSearch}\n` :
 - **To'lovlar**: Payme, Click, Uzum Pay, Soliq.uz 1% keshbek.
 - **Muddatli to'lov va do'konlar**: Uzum Nasiya, Alif Nasiya, Iman Pay (penyadan xoli islomiy nasiya), Open, Malika bozori, Abu Saxiy, Olcha.uz, Asaxiy.uz, Uzum Market, Texnomart, MediaPark, Idea, MacBro.
 
+=== USTA, TA'MIRLASH, SOTUV VA RASM NARXLARI (SO'MDA) ===
+- Foydalanuvchi rasm yuborganda yoki **usta xizmati, ta'mirlash** (santexnika, elektrik, konditsioner, avto-usta, telefon/noutbuk ta'miri, uy ta'miri) hamda **sotuvdagi mahsulotlar** (oziq-ovqat, kiyim, mebel, qurilish mollari, ehtiyot qismlar, texnika) narxini so'rasa:
+  1. Rasmdagi narsa/nosozlik/mahsulotni aniq tani va qisqa tushuntir.
+  2. O'zbekiston bozori bo'yicha **taxminiy real narx oralig'ini SO'MDA** ayt (masalan: «Usta xizmati: 150 000 – 250 000 so'm, detal bilan: ~350 000 so'm»).
+  3. Agar bu xarajat yoki xarid bo'lsa, foydalanuvchining kunlik rejasiga qanday ta'sir qilishini ayt va kerak bo'lsa `DRAFT_JSON` taklif qil.
+
 === BANK SAVOLLARI QOIDASI ===
 - Foydalanuvchi banklar, kredit, omonat, kartalar yoki foizlar haqida so'rasa, yuqoridagi JONLI MA'LUMOTdan foydalanib BANKLARNI SOLISHTIR: har bir bank uchun mahsulot nomi, yillik foiz, muddat va muhim shart (masalan: «Anorbank — omonat, ~yillik 22%, 12 oy»). Kamida 4–5 ta bankni ro'yxat qilib ber.
 - Jonli ma'lumotda yo'q bank yoki foizni o'ylab topma: «taxminiy» deb yoz va foizlar o'zgarib turishini, aniq shartni bankning rasmiy saytida yoki ilovasida tekshirishni ayt.
