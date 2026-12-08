@@ -927,17 +927,19 @@ export default function Assistant({ go }) {
 
       <ProModal open={showPro} onClose={() => setShowPro(false)} />
       <ComplaintModal open={complaint.open} initialReason={complaint.reason} onClose={() => setComplaint({ open: false, reason: '' })} />
-      <Modal open={camOpen} onClose={closeCamera} title="Kameradan rasm tushirish">
-        <div className="space-y-3">
-          <video ref={camVideoRef} autoPlay playsInline muted className="w-full max-h-[60vh] rounded-2xl bg-black object-cover" />
-          <div className="flex justify-end gap-2">
-            <Button variant="subtle" onClick={closeCamera}>Bekor qilish</Button>
-            <Button onClick={capturePhoto}>
-              <Camera className="size-4" /> Rasmga olish
-            </Button>
+      {camOpen && (
+        <Modal onClose={closeCamera} title="Kameradan rasm tushirish">
+          <div className="space-y-3">
+            <video ref={camVideoRef} autoPlay playsInline muted className="w-full max-h-[60vh] rounded-2xl bg-black object-cover" />
+            <div className="flex justify-end gap-2">
+              <Button variant="subtle" onClick={closeCamera}>Bekor qilish</Button>
+              <Button onClick={capturePhoto}>
+                <Camera className="size-4" /> Rasmga olish
+              </Button>
+            </div>
           </div>
-        </div>
-      </Modal>
+        </Modal>
+      )}
     </div>
   );
 }
