@@ -3,7 +3,7 @@ import { Flame, SlidersHorizontal, Sun } from 'lucide-react';
 import { Card, CardTitle } from './ui';
 import { goalPlan } from '../lib/finance';
 import { money } from '../lib/format';
-import { streak } from '../lib/habit';
+import { streakInfo } from '../lib/habit';
 import { dailyPlan } from '../lib/plan';
 import { useStore } from '../store';
 
@@ -17,7 +17,7 @@ export default function DayEndAndWhatIf({ today }) {
   const todaySpent = transactions
     .filter((t) => t.type === 'expense' && t.date === today)
     .reduce((s, t) => s + (Number(t.amount) || 0), 0);
-  const st = streak(transactions, profile.noSpend, today);
+  const st = streakInfo(transactions, profile.noSpend, today);
 
   const activeGoal = goals
     .map((g) => ({ g, p: goalPlan(g, today) }))
