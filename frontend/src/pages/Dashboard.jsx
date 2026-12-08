@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Bell, ChartColumn, ChevronDown, ChevronUp, CreditCard, Crown, Minus, PiggyBank, Plus, Repeat, Sparkles, TrendingDown, TrendingUp, Wallet } from 'lucide-react';
 import AdviceCard from '../components/AdviceCard';
 import DailyPlanCard from '../components/DailyPlan';
+import DayEndAndWhatIf from '../components/DayEndAndWhatIf';
 import { MissingDaysCard } from '../components/DayFill';
 import { HabitCard, MonthReportCard } from '../components/Habit';
 import FinancialHealthCard from '../components/FinancialHealthCard';
@@ -261,6 +262,8 @@ export default function Dashboard({ go }) {
           </div>
         </>
       )}
+
+      <DayEndAndWhatIf today={today} />
 
       {form && <TransactionForm initial={form} onSave={actions.addTx} onClose={() => setForm(null)} />}
       <ProModal open={showPro} onClose={() => setShowPro(false)} />
