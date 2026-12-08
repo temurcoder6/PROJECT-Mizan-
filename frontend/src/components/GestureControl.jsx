@@ -15,8 +15,12 @@ export default function GestureControl({ route, tabs, go }) {
   const routeRef = useRef(route);
   const tabsRef = useRef(tabs);
   const goRef = useRef(go);
-  const scaleRef = useRef(1);
+  const scaleRef = useRef(0.9);
   const badgeTimerRef = useRef(0);
+
+  useEffect(() => {
+    document.documentElement.style.fontSize = '14.40px';
+  }, []);
 
   useEffect(() => {
     routeRef.current = route;
