@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Compass, Crown, Loader2, MessageSquareWarning, Mic, MicOff, Send, ShieldAlert, ShieldCheck, Sparkles, Square, Trash2, Volume2, X } from 'lucide-react';
+import { Check, Compass, Crown, ImagePlus, Loader2, MessageSquareWarning, Mic, MicOff, Send, ShieldAlert, ShieldCheck, Sparkles, Square, Trash2, Volume2, X } from 'lucide-react';
 import { Badge, Button, Card, Modal, MoneyInput, inputCls } from '../components/ui';
 import { ASK_EVENT, takeAsk } from '../lib/askQueue';
 import ComplaintModal from '../components/ComplaintModal';
@@ -253,6 +253,9 @@ function Bubble({ msg, onChoice, lastId, go, animations, onOpenComplaint }) {
   return (
     <div className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
       <div className={`max-w-[88%] xl:max-w-[42rem] rounded-2xl px-4 py-2.5 text-[15px] leading-relaxed ${mine ? 'rounded-br-md border border-turq/35 bg-cobalt/90 text-plaster' : 'rounded-bl-md border border-plaster/12 bg-[#0A1F45]/85 text-plaster/90'}`}>
+        {msg.image && (
+          <img src={msg.image} alt="Yuborilgan rasm" className="mb-2 max-h-56 w-auto rounded-xl border border-plaster/15 object-contain" />
+        )}
         <FormattedText text={msg.text} />
         {msg.drafts?.map((d) => (
           <DraftCard key={d.id} draft={d} msgId={msg.id} />
@@ -350,9 +353,11 @@ export default function Assistant({ go }) {
   const [strikes, setStrikes] = useState(() => Number(localStorage.getItem('mizan_mod_strikes') || 0));
   const [banned, setBanned] = useState(() => Number(localStorage.getItem('mizan_mod_ban_until') || 0) > Date.now());
   const [notice, setNotice] = useState('');
+  const [image, setImage] = useState(null);
   const stopRef = useRef(null);
   const bottomRef = useRef(null);
   const textRef = useRef(null);
+  const imgRef = useRef(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: settings.animations ? 'smooth' : 'auto', block: 'end' });
@@ -387,7 +392,8 @@ export default function Assistant({ go }) {
 
   const send = async (raw) => {
     const input = (raw ?? text).trim();
-    if (!input || thinking) return;
+    const attached = raw ? null : image;
+    if ((!input && !attached) || thinking) return;
 
     if (banned) {
       setComplaint({ open: true, reason: 'Qoidalarni buzganlik uchun AI chat cheklangan.' });
@@ -395,8 +401,9 @@ export default function Assistant({ go }) {
     }
 
     const priorHistory = chat.slice(-10).map((m) => ({ role: m.role, text: m.text }));
-    actions.pushMessage({ id: uid(), role: 'user', text: input });
+    actions.pushMessage({ id: uid(), role: 'user', text: input || '📷 Rasm', ...(attached ? { image: attached.dataUrl } : {}) });
     setText('');
+    if (attached) setImage(null);
     setNotice('');
 
     // Tezkor sayt navigatsiyasi buyruqlari
@@ -464,7 +471,7 @@ export default function Assistant({ go }) {
           recentTx: (store.transactions || []).slice(0, 8).map((t) => ({ type: t.type, title: t.title, amount: t.amount, category: t.category, date: t.date })),
         };
 
-        const res = await api.askJarvis(input, context, priorHistory);
+        const res = await api.askJarvis(input, context, priorHistory, attached?.base64, attached?.mimeType);
         if (res?.ok && res.text) {
           // Moderatsiya natijasini tekshirish
           let modInfo = res.moderation;
@@ -671,6 +678,23 @@ export default function Assistant({ go }) {
           </div>
         )}
 
+        {image && (
+          <div className="flex items-center gap-2 border-t border-plaster/12 px-3 pt-2">
+            <div className="relative inline-block">
+              <img src={image.dataUrl} alt="Tanlangan rasm" className="h-14 w-14 rounded-xl border border-turq/40 object-cover" />
+              <button
+                type="button"
+                aria-label="Rasmni olib tashlash"
+                onClick={() => setImage(null)}
+                className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-rose-600 text-white shadow"
+              >
+                <X className="size-3" />
+              </button>
+            </div>
+            <span className="text-xs text-plaster/65">Rasm biriktirildi</span>
+          </div>
+        )}
+
         <form
           className="flex items-end gap-2 border-t border-plaster/12 p-3"
           onSubmit={(e) => {
@@ -678,6 +702,37 @@ export default function Assistant({ go }) {
             send();
           }}
         >
+          <input
+            ref={imgRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = '';
+              if (!file) return;
+              if (file.size > 4 * 1024 * 1024) {
+                setNotice("Rasm hajmi 4 MB dan kichik bo'lishi kerak.");
+                return;
+              }
+              const reader = new FileReader();
+              reader.onload = () => {
+                const dataUrl = String(reader.result || '');
+                const m = dataUrl.match(/^data:([^;]+);base64,(.+)$/);
+                if (m) setImage({ mimeType: m[1], base64: m[2], dataUrl });
+              };
+              reader.readAsDataURL(file);
+            }}
+          />
+          <button
+            type="button"
+            onClick={() => imgRef.current?.click()}
+            aria-label="Rasm yuborish"
+            title="Rasm yuborish"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full border border-plaster/14 bg-[#071633] text-plaster/80 transition hover:border-ochre/45 hover:text-plaster"
+          >
+            <ImagePlus className="size-5" />
+          </button>
           {voiceInputSupported ? (
             <button
               type="button"
@@ -707,7 +762,7 @@ export default function Assistant({ go }) {
               }
             }}
           />
-          <button type="submit" aria-label="Yuborish" disabled={!text.trim()} className="flex size-11 shrink-0 items-center justify-center rounded-full bg-turq text-cobalt-night transition hover:bg-[#32BDB6] disabled:opacity-40">
+          <button type="submit" aria-label="Yuborish" disabled={!text.trim() && !image} className="flex size-11 shrink-0 items-center justify-center rounded-full bg-turq text-cobalt-night transition hover:bg-[#32BDB6] disabled:opacity-40">
             <Send className="size-5" />
           </button>
         </form>

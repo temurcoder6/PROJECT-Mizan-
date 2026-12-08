@@ -1696,13 +1696,22 @@ async function api(req, res, pathname, url) {
 
   if (pathname === '/api/ai/jarvis') {
     if (req.method !== 'POST') throw new HttpError(405, 'Faqat POST ruxsat etilgan.');
-    const body = await readJSON(req, SMALL_BODY);
-    const { prompt, context, history } = body || {};
-    if (!prompt || typeof prompt !== 'string') throw new HttpError(400, "Savol matni kiritilmagan.");
+    const body = await readJSON(req, 6 * 1024 * 1024);
+    const { prompt, context, history, imageBase64, mimeType } = body || {};
+    const hasImage = typeof imageBase64 === 'string' && imageBase64.length > 20;
+    if ((!prompt || typeof prompt !== 'string') && !hasImage) throw new HttpError(400, "Savol matni yoki rasm kiritilmagan.");
+    const safePrompt = typeof prompt === 'string' && prompt.trim() ? str(prompt, 2000) : "Ushbu rasmni tahlil qilib bering.";
     const safeHistory = Array.isArray(history)
       ? history.slice(-10).map((h) => ({ role: h?.role === 'assistant' ? 'assistant' : 'user', text: str(h?.text || '', 1500) }))
       : [];
-    const result = await askJarvisAI({ prompt: str(prompt, 2000), context, history: safeHistory, apiKey: process.env.GEMINI_API_KEY });
+    const result = await askJarvisAI({
+      prompt: safePrompt,
+      context,
+      history: safeHistory,
+      imageBase64: hasImage ? imageBase64 : undefined,
+      mimeType: typeof mimeType === 'string' ? mimeType : undefined,
+      apiKey: process.env.GEMINI_API_KEY,
+    });
     return send(res, 200, result);
   }
 

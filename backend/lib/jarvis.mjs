@@ -93,7 +93,7 @@ export function hasMoneyStress(ctx = {}) {
   );
 }
 
-export async function askJarvisAI({ prompt, context = {}, history = [], apiKey }) {
+export async function askJarvisAI({ prompt, context = {}, history = [], imageBase64, mimeType, apiKey }) {
   const key = apiKey || process.env.GEMINI_API_KEY;
   if (!key) {
     return {
@@ -209,7 +209,12 @@ Foydalanuvchi xabari:
       });
     }
   }
-  contents.push({ role: 'user', parts: [{ text: userSummary }] });
+  const userParts = [{ text: userSummary }];
+  if (typeof imageBase64 === 'string' && imageBase64.length > 20) {
+    const safeMime = /^image\/(jpeg|png|webp|gif)$/i.test(mimeType || '') ? mimeType : 'image/jpeg';
+    userParts.push({ inlineData: { mimeType: safeMime, data: imageBase64 } });
+  }
+  contents.push({ role: 'user', parts: userParts });
 
   try {
     let rawText = '';

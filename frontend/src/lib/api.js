@@ -56,7 +56,8 @@ export const api = {
   adminBackupNow: () => call('POST', '/admin/backup', {}),
   adminClaim: (passcode) => call('POST', '/admin/claim', { passcode }),
   adminDirectLogin: (passcode, username) => call('POST', '/admin/login', { passcode, username }),
-  askJarvis: (prompt, context, history = []) => call('POST', '/ai/jarvis', { prompt, context, history }),
+  askJarvis: (prompt, context, history = [], imageBase64, mimeType) =>
+    call('POST', '/ai/jarvis', { prompt, context, history, ...(imageBase64 ? { imageBase64, mimeType } : {}) }),
   checkScam: (payload) => call('POST', '/ai/check-scam', payload),
   scanReceipt: (payload) => call('POST', '/ai/scan-receipt', payload),
   partners: () => call('GET', '/partners'),
