@@ -385,16 +385,17 @@ export default function Assistant({ go }) {
       });
       camStreamRef.current = stream;
       setCamOpen(true);
-      requestAnimationFrame(() => {
-        if (camVideoRef.current) {
-          camVideoRef.current.srcObject = stream;
-          camVideoRef.current.play().catch(() => {});
-        }
-      });
     } catch {
       camRef.current?.click();
     }
   };
+
+  useEffect(() => {
+    if (camOpen && camVideoRef.current && camStreamRef.current) {
+      camVideoRef.current.srcObject = camStreamRef.current;
+      camVideoRef.current.play().catch(() => {});
+    }
+  }, [camOpen]);
 
   const capturePhoto = () => {
     const v = camVideoRef.current;
