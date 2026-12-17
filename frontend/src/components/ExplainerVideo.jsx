@@ -73,6 +73,11 @@ export default function ExplainerVideo() {
                 src={VIDEO.src}
                 controls
                 playsInline
+                muted={false}
+                onPlay={(e) => {
+                  e.currentTarget.muted = false;
+                  e.currentTarget.volume = 1;
+                }}
                 preload={metaReady ? 'metadata' : 'none'}
                 aria-label={VIDEO.title}
                 onError={() => setFailed(true)}

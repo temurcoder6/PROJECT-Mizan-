@@ -260,7 +260,16 @@ export default function MizanOrb({ go, currentRoute }) {
       <button
         type="button"
         data-testid="mizan-orb-btn"
-        onClick={() => setOpen((v) => !v)}
+        onPointerDown={(e) => {
+          e.currentTarget.dataset.px = String(e.clientX);
+          e.currentTarget.dataset.py = String(e.clientY);
+        }}
+        onClick={(e) => {
+          const px = Number(e.currentTarget.dataset.px || e.clientX);
+          const py = Number(e.currentTarget.dataset.py || e.clientY);
+          if (Math.hypot(e.clientX - px, e.clientY - py) > 8) return;
+          setOpen((v) => !v);
+        }}
         aria-label="Mizan AI tezkor yordamchi"
         className="group relative flex size-13 items-center justify-center rounded-full border border-turq/60 bg-gradient-to-br from-[#0E2A5C] via-[#071633] to-cobalt-night text-ochre shadow-[0_8px_28px_rgba(31,166,160,0.38)] transition hover:scale-105"
       >
