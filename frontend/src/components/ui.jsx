@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { formatDigitsInput } from '../lib/format';
 
@@ -181,16 +182,17 @@ export function Modal({ title, onClose, children }) {
     };
   }, [onClose]);
 
-  return (
-    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-[#020713]/75 pt-12 backdrop-blur-xs sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div role="dialog" aria-modal="true" aria-label={title} className="app-dock animate-sheet max-h-[85dvh] w-full overflow-y-auto rounded-t-3xl p-5 text-plaster shadow-2xl sm:max-w-lg sm:rounded-3xl">
+  return createPortal(
+    <div className="fixed inset-0 z-[90] flex items-end justify-center bg-[#020713]/80 pt-10 backdrop-blur-xs sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div role="dialog" aria-modal="true" aria-label={title} className="app-dock animate-sheet max-h-[88dvh] w-full overflow-y-auto rounded-t-3xl p-5 text-plaster shadow-2xl sm:max-w-lg sm:rounded-3xl">
         <div className="mb-4 flex items-center justify-between border-b border-plaster/12 pb-3">
           <h3 className="font-display text-lg font-semibold tracking-[-0.02em] text-plaster">{title}</h3>
           <IconButton label="Yopish" icon={X} onClick={onClose} />
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

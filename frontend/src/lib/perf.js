@@ -37,7 +37,11 @@ function isIOS() {
 }
 
 export const LITE = detectLite();
+function isMobileTouch() {
+  if (typeof window === 'undefined') return false;
+  return window.matchMedia?.('(pointer: coarse)').matches || window.innerWidth < 768;
+}
 if (typeof document !== 'undefined') {
   if (LITE) document.documentElement.classList.add('lite');
-  if (isIOS()) document.documentElement.classList.add('noblur');
+  if (isIOS() || isMobileTouch()) document.documentElement.classList.add('noblur');
 }
