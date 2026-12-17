@@ -261,6 +261,8 @@ export default function Phone3D({ route, className = '', iframeRef, runKey = 0, 
                           height: `${SCREEN_H}px`,
                           transform: `scale(${SCREEN_SCALE})`,
                           transformOrigin: 'top left',
+                          touchAction: 'pan-y',
+                          overscrollBehavior: 'contain',
                         }}
                       />
                     </div>

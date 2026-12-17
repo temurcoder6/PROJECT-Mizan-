@@ -107,7 +107,7 @@ export default function Laptop3D({ route, className = '' }) {
                     title="Mizan ilovasi, kompyuter ko'rinishi (namuna ma'lumot bilan)"
                     src={src}
                     className="absolute top-0 left-0 border-0 bg-[#060E1F]"
-                    style={{ width: SCREEN_W, height: SCREEN_H, transform: `scale(${scale})`, transformOrigin: 'top left' }}
+                    style={{ width: SCREEN_W, height: SCREEN_H, transform: `scale(${scale})`, transformOrigin: 'top left', touchAction: 'pan-y', overscrollBehavior: 'contain' }}
                   />
                 )}
                 <span
