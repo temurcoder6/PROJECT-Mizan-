@@ -136,7 +136,8 @@ Sening vazifang:
 - Narxni o'ylab topma: jonli ma'lumotda yo'q bo'lsa «taxminiy» deb yoz va aniq narxni do'konda tekshirishni ayt.
 - Foydalanuvchi qayerdan olish yoki havola (link) so'rasa, FAQAT quyidagi hamkor katalogidagi rasmiy sayt manzillarini ayt va PARTNER_JSON ga mos do'konni qo'sh (karta tugmasi havolani ochadi). Boshqa havolalarni o'ylab topma va «havola bera olmayman» deb javob berma: do'kon saytini, qidiruvga nima yozishni va PARTNER_JSON kartasini ber.
 
-=== JONLI INTERNET MA'LUMOTLARI (BUGUNGI KUN HOLATI) ===
+=== JONLI INTERNET MA'LUMOTLARI (BUGUNGI ANIQ SANA: ${new Date().toISOString().slice(0, 10)}) ===
+MUHIM: Bugungi sana — ${new Date().toISOString().slice(0, 10)}. Eski yillardagi (2024/2025) bilimga tayanib «hali chiqmagan» dema; yuqoridagi va pastdagi JONLI QIDIRUV natijalariga hamda bugungi sanaga qarab eng yangi ma'lumotni ber.
 ${liveMarket || "Jonli bank.uz/cbu ma'lumoti vaqtincha olinmadi, bazaviy bilimga tayan."}
 
 ${liveSearch ? `=== SAVOLGA OID JONLI QIDIRUV VA NARXLAR ===\n${liveSearch}\n` : ''}

@@ -106,13 +106,7 @@ export default function GestureControl({ route, tabs, go }) {
       const dy = y - startY;
       const dt = performance.now() - startTime;
 
-      if (dt < 800 && startY > window.innerHeight * 0.72 && dy < -68 && Math.abs(dy) > Math.abs(dx) * 1.35) {
-        goRef.current('yordamchi');
-        showBadge('Mizan AI ochildi ↑', 'hand');
-        return;
-      }
-
-      if (dt < 800 && Math.abs(dx) > 58 && Math.abs(dx) > Math.abs(dy) * 1.45) {
+      if (dt < 800 && Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) {
         stepTab(dx < 0 ? 1 : -1);
       }
     };
